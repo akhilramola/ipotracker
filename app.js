@@ -41,7 +41,7 @@ const COPY = {
 const state = {
   view: "discover", // discover | detail | compare | reader | compliance
   selectedSymbol: "OSWALCABLE",
-  theme: localStorage.getItem("arthalens-theme-v2") || "light",
+  theme: localStorage.getItem("arthalens-theme-v3") || "light",
   lang: localStorage.getItem("arthalens-lang") || "hi",
   statusFilter: "All",
   boardFilter: "All",
@@ -79,12 +79,12 @@ const fmtNum = (n) => (n != null && Number.isFinite(Number(n)) ? Number(n).toLoc
 const fmtRs = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const AVATAR_GRADS = [
-  "linear-gradient(135deg, #f95738, #ff8c24)",
-  "linear-gradient(135deg, #059669, #10b981)",
-  "linear-gradient(135deg, #c026d3, #f43f5e)",
-  "linear-gradient(135deg, #d97706, #f95738)",
-  "linear-gradient(135deg, #e11d48, #db2777)",
-  "linear-gradient(135deg, #0d9488, #059669)",
+  "linear-gradient(145deg, #1b4d3e, #2c3531)",
+  "linear-gradient(145deg, #2c3531, #4a5a52)",
+  "linear-gradient(145deg, #286b56, #1b4d3e)",
+  "linear-gradient(145deg, #6b7f62, #3e5240)",
+  "linear-gradient(145deg, #8b7021, #4f4118)",
+  "linear-gradient(145deg, #3a4f45, #1b4d3e)",
 ];
 
 function getInitials(name) {
@@ -111,7 +111,7 @@ function statusBadgeClass(status) {
 
 function applyThemeAndLang() {
   document.documentElement.setAttribute("data-theme", state.theme);
-  localStorage.setItem("arthalens-theme-v2", state.theme);
+  localStorage.setItem("arthalens-theme-v3", state.theme);
   localStorage.setItem("arthalens-lang", state.lang);
   const langLabel = document.getElementById("langLabel");
   if (langLabel) langLabel.textContent = state.lang === "hi" ? "ह · EN" : "EN · ह";
@@ -211,9 +211,9 @@ function buildFinancialChart(rows) {
       const cx = padL + groupW * i + groupW / 2;
       const startX = cx - (barW * seriesCount + gap * (seriesCount - 1)) / 2;
       const series = [
-        { k: "Revenue", v: r.revenue || 0, c: "#f95738" },
-        ...(hasEbitda ? [{ k: "EBITDA", v: r.ebitda || 0, c: "#c026d3" }] : []),
-        { k: "PAT", v: Math.max(0, r.pat || 0), c: (r.pat || 0) < 0 ? "#e11d48" : "#059669", raw: r.pat },
+        { k: "Revenue", v: r.revenue || 0, c: "#1b4d3e" },
+        ...(hasEbitda ? [{ k: "EBITDA", v: r.ebitda || 0, c: "#6b7f62" }] : []),
+        { k: "PAT", v: Math.max(0, r.pat || 0), c: (r.pat || 0) < 0 ? "#9f2d3a" : "#d4af37", raw: r.pat },
       ];
       return (
         series
@@ -241,9 +241,9 @@ function buildFinancialChart(rows) {
         ${grid}${bars}
       </svg>
       <div class="chart-legend">
-        <span><span class="legend-dot" style="background:#f95738"></span>Revenue / Total Income (₹ Cr)</span>
-        ${hasEbitda ? `<span><span class="legend-dot" style="background:#c026d3"></span>EBITDA (₹ Cr)</span>` : ""}
-        <span><span class="legend-dot" style="background:#059669"></span>PAT (₹ Cr)</span>
+        <span><span class="legend-dot" style="background:#1b4d3e"></span>Revenue / Total Income (₹ Cr)</span>
+        ${hasEbitda ? `<span><span class="legend-dot" style="background:#6b7f62"></span>EBITDA (₹ Cr)</span>` : ""}
+        <span><span class="legend-dot" style="background:#d4af37"></span>PAT (₹ Cr)</span>
       </div>
     </div>
   `;
@@ -581,7 +581,7 @@ function renderDetail() {
     ${
       allotmentPct != null
         ? `
-      <section class="detail-card glass-plane" style="background:linear-gradient(125deg,rgba(255,111,89,0.09),rgba(78,205,196,0.09),rgba(255,209,102,0.12))">
+      <section class="detail-card glass-plane" style="border-left:4px solid var(--gold)">
         <div class="detail-card-head">
           <h2>Mathematical Retail Allotment Odds (Live Formula)</h2>
           <span class="badge badge-amber">Pure Math: 1 ÷ Retail Times</span>
@@ -642,7 +642,7 @@ function renderDetail() {
                   <span>${escapeHtml(c.category.replace("Qualified Institutional Buyers(QIBs)", "QIB (Institutional)").replace("Non Institutional Investors(Bid amount of more than Ten Lakh Rupees)", "bNII (> ₹10 Lakh)").replace("Non Institutional Investors(Bid amount of more than Two Lakh Rupees upto Ten Lakh Rupees)", "sNII (₹2–10 Lakh)").replace("Retail Individual Investors(RIIs)", "Retail Individual (RII)"))}</span>
                   <strong class="mono">${c.times != null ? c.times.toFixed(2) + "x" : "—"}</strong>
                 </div>
-                <div class="bar-track"><div class="bar-fill" style="width:${c.times ? Math.min(100, (c.times / maxCatTimes) * 100) : 0}%;background:${["#f95738", "#c026d3", "#d97706", "#059669", "#e11d48", "#ff8c24"][i % 6]}"></div></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${c.times ? Math.min(100, (c.times / maxCatTimes) * 100) : 0}%;background:${["#1b4d3e", "#2c3531", "#5f7250", "#9a7a14", "#286b56", "#9f2d3a"][i % 6]}"></div></div>
               </div>`
               )
               .join("")}
@@ -1265,7 +1265,7 @@ async function runModalSearch(query) {
           (ipo) => `
         <button class="search-item" data-pick-sym="${escapeHtml(ipo.symbol)}">
           <div style="display:flex;align-items:center;gap:10px">
-            <div class="mono-avatar" style="width:34px;height:34px;border-radius:10px;font-size:0.74rem;background:${getGrad(ipo.symbol)}">${getInitials(ipo.name)}</div>
+            <div class="mono-avatar" style="width:34px;height:34px;border-radius:5px;font-size:0.74rem;background:${getGrad(ipo.symbol)}">${getInitials(ipo.name)}</div>
             <div>
               <div style="font-weight:700;font-size:0.88rem">${escapeHtml(ipo.name)}</div>
               <div class="muted" style="font-size:0.73rem"><span class="mono">${escapeHtml(ipo.symbol)}</span> · ${ipo.board} · ${escapeHtml(ipo.dateRange)}</div>
