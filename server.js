@@ -63,8 +63,11 @@ const server = http.createServer(async (req, res) => {
 });
 
 const port = handler.getConfig().PORT;
-server.listen(port, "127.0.0.1", () => {
-  console.log(`ArthaLens LIVE server running at http://localhost:${port}`);
-  handler.syncLiveData(true).catch(() => {});
-  setInterval(() => handler.syncLiveData(true).catch(() => {}), 10 * 60 * 1000);
-});
+if (require.main === module) {
+  server.listen(port, "127.0.0.1", () => {
+    console.log(`ArthaLens LIVE server running at http://localhost:${port}`);
+    handler.syncLiveData(true).catch(() => {});
+    setInterval(() => handler.syncLiveData(true).catch(() => {}), 10 * 60 * 1000);
+  });
+}
+module.exports = server;

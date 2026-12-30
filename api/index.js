@@ -53,7 +53,12 @@ const cache = {
   details: new Map(),
 };
 
+const PIPELINE_DATA = require("../data/upcoming_pipeline.json");
+const ENRICH_DATA = require("../data/rhp_enrichment.json");
+
 function readJsonSafe(filePath, fallback) {
+  if (filePath === PIPELINE_PATH) return PIPELINE_DATA;
+  if (filePath === ENRICH_PATH) return ENRICH_DATA;
   try {
     return JSON.parse(fs.readFileSync(filePath, "utf8"));
   } catch {
@@ -603,7 +608,16 @@ async function handleApiRequest(req, res) {
 }
 
 module.exports = async function handler(req, res) {
-  return handleApiRequest(req, res);
+  try {
+    return await handleApiRequest(req, res);
+  } catch (err) {
+    console.error("ArthaLens API error:", err);
+    if (!res.headersSent) {
+      res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ error: "Internal server error", detail: err.message }));
+    }
+    return true;
+  }
 };
 module.exports.syncLiveData = syncLiveData;
 module.exports.getConfig = getConfig;
