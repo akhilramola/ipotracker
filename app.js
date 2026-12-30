@@ -415,6 +415,7 @@ function renderDiscover() {
         </form>
       </div>
 
+      <div class="scroll-hint">← Swipe table horizontally to view all columns →</div>
       <div class="table-wrap">
         <table class="spatial-table">
           <thead>
@@ -499,9 +500,36 @@ function renderDetail() {
   const cats = (d.categories || []).filter((c) => ["1", "2", "2.1", "2.2", "3", "4"].includes(String(c.srNo)));
   const maxCatTimes = Math.max(...cats.map((c) => c.times || 0), 1);
   const retailCat = (d.categories || []).find((c) => String(c.srNo) === "3");
+  const qibCat = (d.categories || []).find((c) => String(c.srNo) === "1");
+  const cutOffCat = (d.categories || []).find((c) => String(c.srNo) === "3(a)");
+  const priceBidCat = (d.categories || []).find((c) => String(c.srNo) === "3(b)");
   const retailTimes = retailCat?.times || 0;
   const allotmentPct = retailTimes > 1 ? Math.min(100, (100 / retailTimes)).toFixed(1) : retailTimes > 0 ? "100.0" : null;
   const oneInN = retailTimes > 1 ? Math.round(retailTimes) : 1;
+
+  // Deeper analytical insights computed purely from official live & RHP figures
+  const cutOffTotal = (cutOffCat?.bid || 0) + (priceBidCat?.bid || 0);
+  const cutOffPct = cutOffTotal > 0 ? ((cutOffCat.bid / cutOffTotal) * 100).toFixed(1) : null;
+  const qibTimes = qibCat?.times != null ? qibCat.times.toFixed(2) + "x" : "—";
+  const capitalLabel =
+    freshPct == null
+      ? d.issueType || "See RHP"
+      : freshPct === 100
+      ? "100% Fresh Capital"
+      : freshPct >= 65
+      ? "Mostly Fresh (" + freshPct + "%)"
+      : freshPct === 0
+      ? "100% OFS Exit"
+      : "Mixed (" + freshPct + "% F)";
+  const finRows = en?.financials || [];
+  const fy24 = finRows.find((f) => f.period === "FY24");
+  const fy26 = finRows.find((f) => f.period === "FY26");
+  const revGrowthPct = fy24 && fy26 && fy24.revenue > 0 ? (((fy26.revenue - fy24.revenue) / fy24.revenue) * 100).toFixed(1) : null;
+  const patGrowthPct = fy24 && fy26 && fy24.pat > 0 && fy26.pat > 0 ? (((fy26.pat - fy24.pat) / fy24.pat) * 100).toFixed(1) : null;
+  const priceMin = en?.priceMin ?? d.priceMin ?? 0;
+  const maxRetailLots = lotSize && priceMax && d.board !== "SME" ? Math.floor(200000 / (lotSize * priceMax)) : 1;
+  const sNiiMinLots = lotSize && priceMax ? Math.max(2, Math.floor(200000 / (lotSize * priceMax)) + 1) : null;
+  const bNiiMinLots = lotSize && priceMax ? Math.floor(1000000 / (lotSize * priceMax)) + 1 : null;
 
   root.innerHTML = `
     <div class="back-row">
@@ -557,6 +585,30 @@ function renderDetail() {
       </div>
     </section>
 
+    <!-- Deeper Analytical Insights Strip (Pure Official Data & Live Ratios) -->
+    <section class="insight-strip" aria-label="Key Analytical Insights">
+      <div class="insight-box">
+        <div class="kv-k">2-Yr Revenue Growth</div>
+        <div class="insight-val" style="color:${revGrowthPct != null && Number(revGrowthPct) >= 0 ? "var(--emerald)" : "var(--text-primary)"}">${revGrowthPct != null ? (Number(revGrowthPct) >= 0 ? "+" : "") + revGrowthPct + "%" : "See RHP"}</div>
+        <div class="insight-sub">${fy24 && fy26 ? `FY24 ₹${fy24.revenue} → FY26 ₹${fy26.revenue} Cr` : "Download official RHP"}</div>
+      </div>
+      <div class="insight-box gold">
+        <div class="kv-k">Capital Quality Signal</div>
+        <div class="insight-val" style="font-size:1.02rem;color:${freshPct === 0 ? "var(--rose)" : freshPct >= 65 ? "var(--emerald)" : "var(--amber)"}">${escapeHtml(capitalLabel)}</div>
+        <div class="insight-sub">${freshCr != null && ofsCr != null ? `Fresh ₹${freshCr} Cr · OFS ₹${ofsCr} Cr` : "Check issue structure"}</div>
+      </div>
+      <div class="insight-box sage">
+        <div class="kv-k">QIB Institutional Bid</div>
+        <div class="insight-val" style="color:var(--brand-bright)">${qibTimes}</div>
+        <div class="insight-sub">${cutOffPct != null ? `Retail Cut-Off Bids: ${cutOffPct}%` : "Live institutional book"}</div>
+      </div>
+      <div class="insight-box ${patGrowthPct != null && Number(patGrowthPct) > 0 ? "" : "crimson"}">
+        <div class="kv-k">2-Yr PAT Growth</div>
+        <div class="insight-val" style="color:${patGrowthPct != null && Number(patGrowthPct) >= 0 ? "var(--emerald)" : "var(--text-primary)"}">${patGrowthPct != null ? (Number(patGrowthPct) >= 0 ? "+" : "") + patGrowthPct + "%" : "See RHP"}</div>
+        <div class="insight-sub">${fy26 ? `FY26 PAT Margin: ${escapeHtml(fy26.margin)}` : "Restated profit trend"}</div>
+      </div>
+    </section>
+
     <!-- Instant Executive Summary: Pros, Cons, History & Allotment Odds (Above the Fold!) -->
     ${
       en
@@ -601,6 +653,59 @@ function renderDetail() {
           </div>
         </div>
         <p class="muted" style="font-size:0.74rem;margin:10px 0 0">Objective ratio calculated from live NSE retail share demand only (actual lottery uses valid UPI applications, not raw share multiples). No Apply/Avoid or listing-price forecast.</p>
+      </section>`
+        : ""
+    }
+
+    ${
+      lotSize && priceMax
+        ? `
+      <section class="detail-card glass-plane">
+        <div class="detail-card-head">
+          <h2>Official Issue Pricing &amp; Category Lot Matrix</h2>
+          <span class="badge badge-neutral">Lower Band ₹${priceMin} · Upper Band ₹${priceMax}</span>
+        </div>
+        <div class="scroll-hint">← Swipe table horizontally →</div>
+        <div class="table-wrap">
+          <table class="spatial-table" style="min-width:560px">
+            <thead><tr><th>Application Tier</th><th>Lots</th><th>Shares</th><th>At Lower Band</th><th>At Upper Band</th></tr></thead>
+            <tbody class="mono">
+              <tr>
+                <td style="font-family:var(--font-body);font-weight:700">${d.board === "SME" ? "SME Retail Minimum" : "Retail (Min · 1 Lot)"}</td>
+                <td>${d.board === "SME" && d.symbol === "CONCEPTIA" ? "2" : "1"}</td>
+                <td>${fmtNum(d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize)}</td>
+                <td>${fmtRs((d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize) * priceMin)}</td>
+                <td><strong>${fmtRs((d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize) * priceMax)}</strong></td>
+              </tr>
+              ${
+                d.board !== "SME"
+                  ? `<tr>
+                      <td style="font-family:var(--font-body);font-weight:700">Retail (Max ≤ ₹2 Lakh)</td>
+                      <td>${maxRetailLots}</td>
+                      <td>${fmtNum(maxRetailLots * lotSize)}</td>
+                      <td>${fmtRs(maxRetailLots * lotSize * priceMin)}</td>
+                      <td><strong>${fmtRs(maxRetailLots * lotSize * priceMax)}</strong></td>
+                    </tr>
+                    <tr>
+                      <td style="font-family:var(--font-body);font-weight:700">sNII / Small HNI (Min)</td>
+                      <td>${sNiiMinLots}</td>
+                      <td>${fmtNum(sNiiMinLots * lotSize)}</td>
+                      <td>${fmtRs(sNiiMinLots * lotSize * priceMin)}</td>
+                      <td><strong>${fmtRs(sNiiMinLots * lotSize * priceMax)}</strong></td>
+                    </tr>
+                    <tr>
+                      <td style="font-family:var(--font-body);font-weight:700">bNII / Big HNI (Min)</td>
+                      <td>${bNiiMinLots}</td>
+                      <td>${fmtNum(bNiiMinLots * lotSize)}</td>
+                      <td>${fmtRs(bNiiMinLots * lotSize * priceMin)}</td>
+                      <td><strong>${fmtRs(bNiiMinLots * lotSize * priceMax)}</strong></td>
+                    </tr>`
+                  : ""
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size:0.74rem;margin:10px 0 0">Pricing shown strictly as official issue bands — ArthaLens omits unofficial GMP and predicted listing prices in line with SEBI's Nov/Dec 2026 advisories.</p>
       </section>`
         : ""
     }
@@ -863,6 +968,7 @@ function renderCompare() {
           .join("")}
       </div>
 
+      <div class="scroll-hint">← Swipe table horizontally to view all columns →</div>
       <div class="table-wrap">
         <table class="spatial-table">
           <thead>
@@ -1340,4 +1446,9 @@ searchModal.addEventListener("click", (e) => {
     await loadCatalog();
     if (state.view === "discover") renderDiscover();
   }, 90000);
+
+  // Register lightweight PWA Service Worker (Play Store TWA ready)
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
 })();
