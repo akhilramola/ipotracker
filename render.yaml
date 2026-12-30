@@ -1,0 +1,18 @@
+# Zero-cost Render Web Service Blueprint (Free Tier)
+# Connect this GitHub repo on https://render.com -> New -> Blueprint
+services:
+  - type: web
+    name: arthalens-live-ipo
+    runtime: node
+    plan: free
+    buildCommand: "echo Zero-dependency Node server"
+    startCommand: "node server.js"
+    envVars:
+      - key: CACHE_TTL_SECONDS
+        value: "90"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CUSTOM_IPO_FEED_URL
+        sync: false
+      - key: CUSTOM_IPO_API_KEY
+        sync: false

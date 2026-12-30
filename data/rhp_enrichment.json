@@ -1,0 +1,159 @@
+{
+  "OSWALCABLE": {
+    "sector": "Power Cables, Conductors & T&D Infrastructure",
+    "incorporated": "1971",
+    "ageYears": 55,
+    "hq": "Jaipur, Rajasthan",
+    "issueSizeCr": 435,
+    "freshCr": 300,
+    "ofsCr": 135,
+    "priceMin": 100,
+    "priceMax": 106,
+    "lotSize": 141,
+    "faceValue": 5,
+    "allotmentDate": "31 Dec 2026",
+    "refundDate": "1 Jan 2027",
+    "listingDate": "4 Jan 2027",
+    "registrarUrl": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+    "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
+    "businessSummary": "Incorporated in 1971 in Jaipur, Oswal Cables Limited is an integrated manufacturer of power cables, high-voltage conductors (AAC, ACSR up to 765 kV), aerial bunched cables, solar DC cables, railway signalling cables, and EPC turnkey transmission services. Plants operate across Jaipur (Bagru & Mahindra World City) and Medak (Telangana).",
+    "clients": {
+      "note": "Diversified base of 200+ customers across state power utilities, IPPs, railways, and EPC contractors (3–11 year relationships).",
+      "named": [
+        "KEC International Limited",
+        "Amara Raja Power Systems Limited",
+        "Texmaco Rail & Engineering",
+        "State Power Transmission Utilities (incl. Gujarat)"
+      ]
+    },
+    "financials": [
+      { "period": "FY24", "revenue": 487.75, "ebitda": 34.28, "pat": 26.74, "margin": "5.30%", "eps": "₹1.41" },
+      { "period": "FY25", "revenue": 630.42, "ebitda": 53.63, "pat": 29.77, "margin": "4.66%", "eps": "₹1.58" },
+      { "period": "FY26", "revenue": 614.77, "ebitda": 56.97, "pat": 28.93, "margin": "4.62%", "eps": "₹1.53" },
+      { "period": "H1 FY27 (6M)", "revenue": 646.84, "ebitda": 67.42, "pat": 44.23, "margin": "6.73%", "eps": "₹2.34*" }
+    ],
+    "financialNote": "Restated financials (₹ Cr). FY24–FY25 standalone; FY26 & H1 FY27 (ended Sept 2026) consolidated. *H1 FY27 EPS not annualized.",
+    "strengths": [
+      { "title": "55-Year Operating Track Record (Since 1971)", "detail": "Long-standing engineering experience with CPRI/ERDA testing approvals creating high qualification barriers (6–12 month approval cycles)." },
+      { "title": "Ultra-High Voltage Range (Up to 765 kV)", "detail": "Over 1,000 product variants covering conductors, LV/MV power cables, solar DC cables, railway signalling, and EPC projects." },
+      { "title": "Diversified 200+ Institutional Clientele", "detail": "Supplies to KEC International, Amara Raja Power Systems, Texmaco Rail, and state transmission utilities with 3–11 year relationships." },
+      { "title": "Strong Fresh Issue Share (69%)", "detail": "₹300 Cr of the ₹435 Cr issue is Fresh Issue proceeds directed to the company; ₹135 Cr is Offer for Sale (OFS)." }
+    ],
+    "risks": [
+      { "title": "Jaipur Unit-I Manufacturing Concentration", "detail": "Significant output relies on the Jaipur Unit-I facility; local disruptions could materially impact deliveries." },
+      { "title": "Trade Receivable & Working Capital Intensity", "detail": "Historically faces collection cycles from utilities and EPC clients; delays can strain operating cash flows." },
+      { "title": "Raw Material Volatility (Aluminum & Copper)", "detail": "Sharp metal price moves can squeeze margins if contracts do not fully pass through price variation." },
+      { "title": "Power T&D Sector Dependence & Borrowings", "detail": "Revenue heavily tracks transmission capex cycles; interest-rate shifts and contingent liabilities remain key sensitivities." }
+    ]
+  },
+  "SFIL": {
+    "sector": "Agri-Commodity Processing & Rice Exports",
+    "incorporated": "N/A (see RHP)",
+    "hq": "India (Greta Group)",
+    "issueSizeCr": 150.43,
+    "freshCr": 120.79,
+    "ofsCr": 29.64,
+    "priceMin": 52,
+    "priceMax": 57,
+    "lotSize": 260,
+    "faceValue": 10,
+    "allotmentDate": "31 Dec 2026",
+    "refundDate": "1 Jan 2027",
+    "listingDate": "4 Jan 2027",
+    "registrarUrl": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+    "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
+    "businessSummary": "Shriram Food Industry Limited (part of the Greta Group) is a B2B export-focused agri-commodity company primarily engaged in rice processing and international agri exports.",
+    "clients": {
+      "note": "B2B export-driven customer base — refer to official RHP for full top-10 concentration schedule.",
+      "named": ["International B2B Agri Distributors", "Export Importers (Check RHP)"]
+    },
+    "financials": [
+      { "period": "FY24", "revenue": 674.07, "ebitda": null, "pat": 14.48, "margin": "2.15%", "eps": "—" },
+      { "period": "FY25", "revenue": 1370.71, "ebitda": null, "pat": 42.76, "margin": "3.12%", "eps": "—" },
+      { "period": "FY26", "revenue": 1375.62, "ebitda": null, "pat": 32.35, "margin": "2.35%", "eps": "—" },
+      { "period": "Q1 FY27 (3M)", "revenue": 508.22, "ebitda": null, "pat": 13.76, "margin": "2.71%", "eps": "—" }
+    ],
+    "financialNote": "Total Income & PAT restated (₹ Cr) per RHP summaries. Verify EBITDA & exact EPS directly inside official NSE RHP archive.",
+    "strengths": [
+      { "title": "80.3% Fresh Issue Component", "detail": "₹120.79 Cr of the ₹150.43 Cr issue enters the business; only ₹29.64 Cr is Offer for Sale." },
+      { "title": "Scaled Export Revenue Base", "detail": "Total income doubled from ₹674.07 Cr (FY24) to ₹1,375.62 Cr (FY26), with ₹508.22 Cr in Q1 FY27." }
+    ],
+    "risks": [
+      { "title": "Thin Commodity Trading Margins", "detail": "PAT margin stood between 2.15% and 3.12% across FY24–FY26; small swings in paddy or freight costs affect profitability." },
+      { "title": "Agri Export Policy & FX Exposure", "detail": "Government rice export duties/bans and currency swings directly impact international shipments." }
+    ]
+  },
+  "TRANSLINE": {
+    "sector": "Video Surveillance, Biometrics & AI Software",
+    "incorporated": "N/A (see RHP)",
+    "hq": "India",
+    "issueSizeCr": 429.07,
+    "freshCr": 0,
+    "ofsCr": 429.07,
+    "priceMin": 252,
+    "priceMax": 265,
+    "lotSize": 56,
+    "faceValue": 10,
+    "allotmentDate": "31 Dec 2026",
+    "refundDate": "1 Jan 2027",
+    "listingDate": "4 Jan 2027",
+    "registrarUrl": "https://ris.kfintech.com/ipostatus/",
+    "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
+    "businessSummary": "Transline Technologies Limited provides video surveillance solutions, biometric authentication platforms, and AI-driven enterprise software products.",
+    "clients": {
+      "note": "Government, institutional, and enterprise surveillance/biometric customers — verify exact concentration inside official RHP.",
+      "named": ["Institutional & Enterprise Deployments (Check RHP)"]
+    },
+    "financials": [
+      { "period": "FY24", "revenue": 226.34, "ebitda": null, "pat": 35.47, "margin": "15.67%", "eps": "—" },
+      { "period": "FY25", "revenue": 371.91, "ebitda": null, "pat": 48.33, "margin": "12.99%", "eps": "—" },
+      { "period": "FY26", "revenue": 489.80, "ebitda": null, "pat": 70.28, "margin": "14.35%", "eps": "—" },
+      { "period": "Q1 FY27 (3M)", "revenue": 47.30, "ebitda": null, "pat": -2.27, "margin": "-4.80%", "eps": "—" }
+    ],
+    "financialNote": "Total Income & PAT restated (₹ Cr). Notice Q1 FY27 seasonality / net loss of ₹2.27 Cr — verify inside full official RHP.",
+    "strengths": [
+      { "title": "Strong FY24–FY26 Scale & Margins", "detail": "Annual total income rose from ₹226.34 Cr (FY24) to ₹489.80 Cr (FY26), with PAT reaching ₹70.28 Cr." },
+      { "title": "Biometrics & AI Surveillance Tailwinds", "detail": "Operates in digital identity, security surveillance, and enterprise AI automation." }
+    ],
+    "risks": [
+      { "title": "100% Offer for Sale (Zero Fresh Capital)", "detail": "Entire ₹429.07 Cr issue is sold by existing shareholders/promoters; the company receives ₹0 proceeds." },
+      { "title": "Q1 FY27 Revenue Dip & Net Loss", "detail": "Q1 FY27 (ended June 2026) posted ₹47.30 Cr income and a net loss of ₹2.27 Cr — review seasonality and receivables in the RHP." }
+    ]
+  },
+  "CONCEPTIA": {
+    "sector": "Engineering & Digital Design Services (SME)",
+    "incorporated": "N/A (see RHP)",
+    "hq": "India",
+    "issueSizeCr": 21.07,
+    "freshCr": 21.07,
+    "ofsCr": 0,
+    "priceMin": 77,
+    "priceMax": 81,
+    "lotSize": 1600,
+    "faceValue": 10,
+    "allotmentDate": "31 Dec 2026",
+    "refundDate": "1 Jan 2027",
+    "listingDate": "4 Jan 2027",
+    "registrarUrl": "https://ipo.bigshareonline.com/IPO_Status.html",
+    "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
+    "businessSummary": "Conceptia Technologies Limited is an NSE Emerge (SME) listing offering specialized engineering/technology services, backed by an unexecuted order book of ₹43–46 Cr as disclosed around the issue.",
+    "clients": {
+      "note": "Check official SME RHP document for named accounts and customer concentration.",
+      "named": ["Industrial & Engineering Clients (Check RHP)"]
+    },
+    "financials": [
+      { "period": "FY24", "revenue": 68.80, "ebitda": 5.95, "pat": 3.14, "margin": "4.56%", "eps": "—" },
+      { "period": "FY25", "revenue": 63.44, "ebitda": 4.24, "pat": 1.80, "margin": "2.84%", "eps": "—" },
+      { "period": "FY26", "revenue": 92.34, "ebitda": 10.18, "pat": 6.03, "margin": "6.53%", "eps": "—" }
+    ],
+    "financialNote": "Restated figures (₹ Cr) per public IPO filings.",
+    "strengths": [
+      { "title": "100% Fresh Issue (Zero OFS)", "detail": "All ₹21.07 Cr proceeds enter the company with no promoter share sale." },
+      { "title": "Sharp FY26 Rebound & Order Book", "detail": "PAT rebounded from ₹1.80 Cr (FY25) to ₹6.03 Cr (FY26), alongside a ₹43–46 Cr unexecuted order book." }
+    ],
+    "risks": [
+      { "title": "High SME Minimum Ticket (₹2,59,200)", "detail": "Market lot is 1,600 shares with a 2-lot minimum for retail investors (3,200 shares); post-listing SME liquidity can be thin." },
+      { "title": "FY25 Earnings Volatility", "detail": "Revenue dipped from ₹68.80 Cr (FY24) to ₹63.44 Cr (FY25) before surging in FY26." }
+    ]
+  }
+}

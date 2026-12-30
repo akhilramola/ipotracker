@@ -1,0 +1,1343 @@
+/* =====================================================================
+   ArthaLens LIVE — Real-Time NSE India IPO Research & Official RHP Hub
+   Zero GMP · Zero Expected Listing Gains · Zero Apply/Avoid Verdicts
+   ===================================================================== */
+
+const COPY = {
+  en: {
+    eyebrow: "Live Official NSE India Feed",
+    heroTitlePre: "Skip grey-market noise. Track ",
+    heroTitleGrad: "live IPO filings",
+    heroTitlePost: " in real time.",
+    heroSub:
+      "Real-time open IPO subscription directly from NSE India, upcoming SEBI DRHP pipeline, searchable archive of 1,500+ past IPOs, and direct full official RHP filing links — zero GMP, zero predicted gains.",
+    ctaExplore: "Browse Live IPOs",
+    ctaPdf: "Official RHP Reader",
+    snapshotTitle: "Live Open IPO Snapshot",
+    snapshotBadge: "NSE Consolidated",
+    dirTitle: "Open, Upcoming & Past IPOs",
+    dirSub: "Live bidding data from NSE India + SEBI DRHP pipeline. Click any company for live category-wise bids & official RHP links.",
+    footerDesc:
+      "Real-time Open & Past IPO data streamed server-side from NSE India, paired with SEBI's DRHP pipeline and direct official full-RHP archive links.",
+  },
+  hi: {
+    eyebrow: "Live Official NSE India Feed",
+    heroTitlePre: "GMP ke shor pe nahi, ",
+    heroTitleGrad: "live NSE & RHP data",
+    heroTitlePost: " pe bharosa karein.",
+    heroSub:
+      "NSE India se sidha live Open IPO subscription (Oswal Cables, Shriram Food, Transline, Conceptia), SEBI DRHP upcoming pipeline, 1,500+ past IPO archive aur official full RHP links — bina GMP, bina prediction ke.",
+    ctaExplore: "Live IPOs Dekhein",
+    ctaPdf: "Official RHP Reader",
+    snapshotTitle: "Live Open IPO Snapshot",
+    snapshotBadge: "NSE Live",
+    dirTitle: "Open, Upcoming aur Past IPOs",
+    dirSub: "Live bidding data + SEBI DRHP pipeline. Kisi bhi company par click karke live QIB/NII/Retail bids aur official RHP links dekhein.",
+    footerDesc:
+      "NSE India ke official live data se connected Spatial UI platform — SEBI DRHP pipeline aur full official RHP links ke saath.",
+  },
+};
+
+const state = {
+  view: "discover", // discover | detail | compare | reader | compliance
+  selectedSymbol: "OSWALCABLE",
+  theme: localStorage.getItem("arthalens-theme-v2") || "light",
+  lang: localStorage.getItem("arthalens-lang") || "hi",
+  statusFilter: "All",
+  boardFilter: "All",
+  searchQuery: "",
+  catalog: [],
+  counts: { open: 0, upcoming: 0, pastTotal: 0 },
+  nseStatus: "pending",
+  lastSynced: null,
+  activeDetail: null,
+  detailLoading: false,
+  compareSymbols: ["OSWALCABLE", "SFIL", "TRANSLINE"],
+  compareData: [],
+  localPdfUrl: null,
+  localPdfName: null,
+  localPdfFile: null,
+  aiAnalysis: null,
+  aiBusy: false,
+  aiError: null,
+};
+
+const root = document.getElementById("appRoot");
+
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+const escapeHtml = (str) =>
+  String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const fmtCr = (n) => (n != null && Number.isFinite(Number(n)) ? `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })} Cr` : "See RHP");
+const fmtNum = (n) => (n != null && Number.isFinite(Number(n)) ? Number(n).toLocaleString("en-IN") : "—");
+const fmtRs = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+
+const AVATAR_GRADS = [
+  "linear-gradient(135deg, #f95738, #ff8c24)",
+  "linear-gradient(135deg, #059669, #10b981)",
+  "linear-gradient(135deg, #c026d3, #f43f5e)",
+  "linear-gradient(135deg, #d97706, #f95738)",
+  "linear-gradient(135deg, #e11d48, #db2777)",
+  "linear-gradient(135deg, #0d9488, #059669)",
+];
+
+function getInitials(name) {
+  return String(name || "IP")
+    .replace(/Limited|Ltd\.?|India|Private|Pvt\.?/gi, "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("") || "IP";
+}
+
+function getGrad(sym) {
+  let hash = 0;
+  for (let i = 0; i < String(sym).length; i++) hash = (hash * 31 + sym.charCodeAt(i)) >>> 0;
+  return AVATAR_GRADS[hash % AVATAR_GRADS.length];
+}
+
+function statusBadgeClass(status) {
+  if (status === "Open") return "badge-emerald";
+  if (status === "Upcoming") return "badge-amber";
+  return "badge-rose";
+}
+
+function applyThemeAndLang() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  localStorage.setItem("arthalens-theme-v2", state.theme);
+  localStorage.setItem("arthalens-lang", state.lang);
+  const langLabel = document.getElementById("langLabel");
+  if (langLabel) langLabel.textContent = state.lang === "hi" ? "ह · EN" : "EN · ह";
+  const footerDesc = document.getElementById("footerDesc");
+  if (footerDesc) footerDesc.textContent = COPY[state.lang].footerDesc;
+}
+
+function updateSyncRibbon() {
+  const txt = document.getElementById("ribbonText");
+  const dot = document.getElementById("syncRibbonDot");
+  if (!txt) return;
+  if (state.nseStatus === "live") {
+    const timeStr = state.lastSynced ? new Date(state.lastSynced).toLocaleTimeString("en-IN") : "just now";
+    txt.innerHTML = `<strong>NSE Live Connected</strong> · Open: <strong>${state.counts.open}</strong> · DRHP Pipeline: <strong>${state.counts.upcoming}</strong> · Past Archive: <strong>${state.counts.pastTotal.toLocaleString("en-IN")}</strong> · Synced ${timeStr} · Zero GMP`;
+    if (dot) dot.style.background = "#10b981";
+  } else {
+    txt.innerHTML = `<strong>Syncing Live Data…</strong> Checking NSE India endpoints (zero GMP, zero price predictions).`;
+    if (dot) dot.style.background = "#f59e0b";
+  }
+}
+
+/* =====================================================================
+   API Calls
+   ===================================================================== */
+async function loadCatalog() {
+  const params = new URLSearchParams({
+    status: state.statusFilter,
+    board: state.boardFilter,
+    q: state.searchQuery,
+    limit: "80",
+  });
+  const res = await fetch(`/api/ipos?${params}`);
+  const data = await res.json();
+  state.catalog = data.items || [];
+  state.counts = data.counts || state.counts;
+  state.nseStatus = data.nseStatus || "offline";
+  state.lastSynced = data.lastSynced || null;
+  updateSyncRibbon();
+}
+
+async function loadDetail(symbol) {
+  state.detailLoading = true;
+  state.activeDetail = null;
+  renderDetail();
+  try {
+    const res = await fetch(`/api/ipo/${encodeURIComponent(symbol)}`);
+    state.activeDetail = await res.json();
+  } catch (err) {
+    state.activeDetail = { error: err.message, symbol };
+  } finally {
+    state.detailLoading = false;
+    renderDetail();
+  }
+}
+
+async function loadCompareData() {
+  const results = await Promise.all(
+    state.compareSymbols.map((sym) =>
+      fetch(`/api/ipo/${encodeURIComponent(sym)}`).then((r) => r.json()).catch(() => ({ symbol: sym, name: sym }))
+    )
+  );
+  state.compareData = results;
+}
+
+/* =====================================================================
+   SVG Financials Chart (Supports FY24–FY26 + H1/Q1 FY27)
+   ===================================================================== */
+function buildFinancialChart(rows) {
+  if (!rows || !rows.length) return "";
+  const hasEbitda = rows.some((r) => r.ebitda != null);
+  const maxVal = Math.max(...rows.map((r) => Math.max(r.revenue || 0, Math.abs(r.pat || 0))), 1) * 1.18;
+  const w = 520;
+  const h = 230;
+  const padL = 52;
+  const padR = 14;
+  const padT = 20;
+  const padB = 34;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const groupW = plotW / rows.length;
+  const seriesCount = hasEbitda ? 3 : 2;
+  const barW = seriesCount === 3 ? 22 : 30;
+  const gap = 7;
+
+  const grid = [0, 0.25, 0.5, 0.75, 1]
+    .map((f) => {
+      const y = padT + plotH * (1 - f);
+      return `
+        <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.11" stroke-dasharray="4 4"/>
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity="0.55" font-family="JetBrains Mono, monospace">${Math.round(maxVal * f)}</text>
+      `;
+    })
+    .join("");
+
+  const bars = rows
+    .map((r, i) => {
+      const cx = padL + groupW * i + groupW / 2;
+      const startX = cx - (barW * seriesCount + gap * (seriesCount - 1)) / 2;
+      const series = [
+        { k: "Revenue", v: r.revenue || 0, c: "#f95738" },
+        ...(hasEbitda ? [{ k: "EBITDA", v: r.ebitda || 0, c: "#c026d3" }] : []),
+        { k: "PAT", v: Math.max(0, r.pat || 0), c: (r.pat || 0) < 0 ? "#e11d48" : "#059669", raw: r.pat },
+      ];
+      return (
+        series
+          .map((item, j) => {
+            const valShown = item.raw !== undefined ? item.raw : item.v;
+            const bh = Math.max(3, (item.v / maxVal) * plotH);
+            const x = startX + j * (barW + gap);
+            const y = padT + plotH - bh;
+            return `
+              <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="5" fill="${item.c}" opacity="0.9">
+                <title>${r.period} ${item.k}: ₹${valShown} Cr</title>
+              </rect>
+              <text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" font-size="8.5" font-weight="600" fill="currentColor" fill-opacity="0.72" font-family="JetBrains Mono, monospace">${Math.round(valShown)}</text>
+            `;
+          })
+          .join("") +
+        `<text x="${cx}" y="${h - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" fill-opacity="0.88" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(r.period)}</text>`
+      );
+    })
+    .join("");
+
+  return `
+    <div class="chart-shell">
+      <svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Restated Financial Chart in Rs Crores">
+        ${grid}${bars}
+      </svg>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:#f95738"></span>Revenue / Total Income (₹ Cr)</span>
+        ${hasEbitda ? `<span><span class="legend-dot" style="background:#c026d3"></span>EBITDA (₹ Cr)</span>` : ""}
+        <span><span class="legend-dot" style="background:#059669"></span>PAT (₹ Cr)</span>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   View 1: Discover (Live Open + DRHP Pipeline + 1,536 Past Archive)
+   ===================================================================== */
+function renderDiscover() {
+  const c = COPY[state.lang];
+  const openSnapshot = state.catalog.filter((x) => x.status === "Open").slice(0, 4);
+
+  const rowsHtml = state.catalog
+    .map((ipo) => {
+      const freshPct =
+        ipo.freshCr != null && ipo.issueSizeCr > 0 ? Math.round((ipo.freshCr / ipo.issueSizeCr) * 100) : null;
+      const ofsPct = freshPct != null ? 100 - freshPct : null;
+      const subCell =
+        ipo.status === "Open" && ipo.subscriptionTotal > 0
+          ? `<span class="mono" style="font-weight:700;color:${ipo.subscriptionTotal >= 10 ? "var(--emerald)" : "var(--brand-bright)"}">${ipo.subscriptionTotal.toFixed(2)}x</span><div class="muted" style="font-size:0.68rem">NSE+BSE</div>`
+          : ipo.status === "Upcoming"
+          ? `<span class="badge badge-amber" style="font-size:0.65rem">${escapeHtml(ipo.stage || "DRHP Filed")}</span>`
+          : `<span class="muted mono" style="font-size:0.75rem">${escapeHtml(ipo.listingDate || "Listed")}</span>`;
+
+      const structureCell =
+        freshPct != null
+          ? `<div class="mono" style="font-size:0.73rem;display:flex;justify-content:space-between"><span style="color:var(--emerald)">F ${freshPct}%</span><span style="color:var(--amber)">OFS ${ofsPct}%</span></div>
+             <div class="fresh-ofs-mini"><div class="fresh-fill" style="width:${freshPct}%"></div><div class="ofs-fill" style="width:${ofsPct}%"></div></div>`
+          : `<span class="muted" style="font-size:0.76rem">${escapeHtml(ipo.issueType || ipo.issueSizeNote || "Check RHP")}</span>`;
+
+      return `
+        <tr data-open-sym="${escapeHtml(ipo.symbol)}">
+          <td>
+            <div class="company-cell">
+              <div class="mono-avatar" style="background:${getGrad(ipo.symbol)}">${getInitials(ipo.name)}</div>
+              <div>
+                <div class="company-cell-title">${escapeHtml(ipo.name)}</div>
+                <div class="company-cell-sub">
+                  <span class="badge ${ipo.board === "SME" ? "badge-cyan" : "badge-indigo"}">${ipo.board}</span>
+                  <span class="mono">${escapeHtml(ipo.symbol)}</span>
+                  <span>· ${escapeHtml(ipo.sector)}</span>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="badge ${statusBadgeClass(ipo.status)}">${ipo.status}</span>
+            <div class="muted mono" style="font-size:0.72rem;margin-top:4px">${escapeHtml(ipo.dateRange)}</div>
+          </td>
+          <td class="mono">${escapeHtml(ipo.priceRange)}</td>
+          <td class="mono" style="font-weight:600">${ipo.issueSizeCr ? fmtCr(ipo.issueSizeCr) : escapeHtml(ipo.issueSizeNote || "—")}</td>
+          <td style="min-width:130px">${structureCell}</td>
+          <td>${subCell}</td>
+          <td>
+            <button class="btn btn-glass btn-sm" data-open-sym="${escapeHtml(ipo.symbol)}">Details →</button>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  root.innerHTML = `
+    <section class="hero-stage glass-plane tilt-card" data-tilt="subtle">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="dot-live"></span>
+          ${escapeHtml(c.eyebrow)}
+        </div>
+        <h1 class="hero-title">
+          ${escapeHtml(c.heroTitlePre)}<span class="gradient-accent">${escapeHtml(c.heroTitleGrad)}</span>${escapeHtml(c.heroTitlePost)}
+        </h1>
+        <p class="hero-subtitle">${escapeHtml(c.heroSub)}</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#ipoDirectory">${escapeHtml(c.ctaExplore)} ↓</a>
+          <button class="btn btn-glass" data-nav="reader">${escapeHtml(c.ctaPdf)}</button>
+        </div>
+        <div class="kpi-orb-row">
+          <div class="kpi-orb">
+            <div class="kpi-num emerald mono">${state.counts.open}</div>
+            <div class="kpi-label">Live Open Now</div>
+          </div>
+          <div class="kpi-orb">
+            <div class="kpi-num amber mono">${state.counts.upcoming}</div>
+            <div class="kpi-label">DRHP Pipeline</div>
+          </div>
+          <div class="kpi-orb">
+            <div class="kpi-num indigo mono">${state.counts.pastTotal.toLocaleString("en-IN")}</div>
+            <div class="kpi-label">NSE Past Archive</div>
+          </div>
+          <div class="kpi-orb">
+            <div class="kpi-num cyan mono">0</div>
+            <div class="kpi-label">GMP / Fake Calls</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="snapshot-panel">
+          <div class="snapshot-header">
+            <span>${escapeHtml(c.snapshotTitle)}</span>
+            <span class="badge badge-emerald">${escapeHtml(c.snapshotBadge)}</span>
+          </div>
+          <div class="snapshot-stack">
+            ${
+              openSnapshot.length
+                ? openSnapshot
+                    .map(
+                      (ipo) => `
+                  <button class="snap-card" data-open-sym="${escapeHtml(ipo.symbol)}">
+                    <div class="mono-avatar" style="background:${getGrad(ipo.symbol)}">${getInitials(ipo.name)}</div>
+                    <div>
+                      <div class="snap-name">${escapeHtml(ipo.name)}</div>
+                      <div class="snap-meta">
+                        <span class="badge ${ipo.board === "SME" ? "badge-cyan" : "badge-indigo"}" style="padding:2px 7px;font-size:0.64rem">${ipo.board}</span>
+                        <span class="mono">${escapeHtml(ipo.priceRange)}</span>
+                        <span>· ${escapeHtml(ipo.closeDate)}</span>
+                      </div>
+                    </div>
+                    <div class="snap-metric">
+                      <div class="snap-sub-val">${ipo.subscriptionTotal.toFixed(2)}x</div>
+                      <div class="snap-sub-lbl">Live Sub.</div>
+                    </div>
+                  </button>`
+                    )
+                    .join("")
+                : `<div class="muted" style="padding:18px;text-align:center;font-size:0.84rem">Click "Open" filter below or "Sync Live" to refresh current issues.</div>`
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head" id="ipoDirectory">
+      <div>
+        <h2 class="section-title">${escapeHtml(c.dirTitle)}</h2>
+        <p class="section-sub">${escapeHtml(c.dirSub)}</p>
+      </div>
+      <div class="badge badge-neutral">Showing ${state.catalog.length} records · Full NSE search enabled</div>
+    </div>
+
+    <section class="directory-card glass-plane">
+      <div class="controls-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <div class="pill-group" role="group" aria-label="Status Filter">
+            ${["All", "Open", "Upcoming", "Closed"]
+              .map(
+                (st) =>
+                  `<button class="filter-pill ${state.statusFilter === st ? "active" : ""}" data-status="${st}">${st}</button>`
+              )
+              .join("")}
+          </div>
+          <div class="pill-group" role="group" aria-label="Exchange &amp; Board Filter">
+            ${["All", "Mainboard", "SME", "BSE", "NSE"]
+              .map(
+                (bd) =>
+                  `<button class="filter-pill ${state.boardFilter === bd ? "active" : ""}" data-board="${bd}">${bd}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <form id="dirSearchForm" style="display:flex;gap:8px;align-items:center">
+          <label class="search-box" style="min-width:220px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="text" id="dirSearchInput" placeholder="Search Oswal, Transline, Hyundai..." value="${escapeHtml(state.searchQuery)}" />
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">Search</button>
+          ${state.searchQuery ? `<button type="button" class="btn btn-glass btn-sm" id="clearDirSearch">Clear</button>` : ""}
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="spatial-table">
+          <thead>
+            <tr>
+              <th>Company / Symbol</th>
+              <th>Status &amp; Window</th>
+              <th>Price Band</th>
+              <th>Issue Size</th>
+              <th>Structure / Fresh vs OFS</th>
+              <th>Official Sub. / Stage</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || `<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--text-muted)">No matching IPOs found. Try searching by name (e.g. Oswal Cables) or switching status to "All".</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+
+  root.querySelectorAll("[data-status]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      state.statusFilter = btn.dataset.status;
+      await loadCatalog();
+      renderDiscover();
+    })
+  );
+
+  root.querySelectorAll("[data-board]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      state.boardFilter = btn.dataset.board;
+      await loadCatalog();
+      renderDiscover();
+    })
+  );
+
+  document.getElementById("dirSearchForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    state.searchQuery = document.getElementById("dirSearchInput").value.trim();
+    await loadCatalog();
+    renderDiscover();
+  });
+
+  document.getElementById("clearDirSearch")?.addEventListener("click", async () => {
+    state.searchQuery = "";
+    await loadCatalog();
+    renderDiscover();
+  });
+
+  bindSharedHandlers();
+}
+
+/* =====================================================================
+   View 2: Live Single-IPO Deep-Dive (Real NSE Bid Book + Official RHP)
+   ===================================================================== */
+function renderDetail() {
+  if (state.detailLoading || !state.activeDetail) {
+    root.innerHTML = `
+      <div class="back-row"><button class="btn btn-glass btn-sm" data-nav="discover">← Back</button></div>
+      <section class="detail-hero glass-plane" style="text-align:center;padding:54px">
+        <div class="badge badge-cyan">Fetching Live NSE Data…</div>
+        <h2 style="margin:14px 0 6px;font-family:var(--font-display)">Loading ${escapeHtml(state.selectedSymbol)}</h2>
+        <p class="muted">Pulling live consolidated bids, issue parameters, and official RHP links from NSE India.</p>
+      </section>
+    `;
+    bindSharedHandlers();
+    return;
+  }
+
+  const d = state.activeDetail;
+  const en = d.enrichment || null;
+  const freshCr = en?.freshCr ?? d.freshCr;
+  const ofsCr = en?.ofsCr ?? d.ofsCr;
+  const totalCr = en?.issueSizeCr ?? d.issueSizeCr;
+  const freshPct = freshCr != null && totalCr > 0 ? Math.round((freshCr / totalCr) * 100) : null;
+  const ofsPct = freshPct != null ? 100 - freshPct : null;
+  const lotSize = en?.lotSize ?? d.lotSize ?? (String(d.issueInfo?.["Bid Lot"] || "").match(/\d+/) ? Number(String(d.issueInfo["Bid Lot"]).match(/\d+/)[0]) : null);
+  const priceMax = en?.priceMax ?? d.priceMax ?? 0;
+
+  // Main category subscription bars (QIB, NII, bNII, sNII, Retail, Total)
+  const cats = (d.categories || []).filter((c) => ["1", "2", "2.1", "2.2", "3", "4"].includes(String(c.srNo)));
+  const maxCatTimes = Math.max(...cats.map((c) => c.times || 0), 1);
+  const retailCat = (d.categories || []).find((c) => String(c.srNo) === "3");
+  const retailTimes = retailCat?.times || 0;
+  const allotmentPct = retailTimes > 1 ? Math.min(100, (100 / retailTimes)).toFixed(1) : retailTimes > 0 ? "100.0" : null;
+  const oneInN = retailTimes > 1 ? Math.round(retailTimes) : 1;
+
+  root.innerHTML = `
+    <div class="back-row">
+      <button class="btn btn-glass btn-sm" data-nav="discover">← Back to Live Directory</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${d.officialRhpUrl ? `<a class="btn btn-glass btn-sm" href="${escapeHtml(d.officialRhpUrl)}" target="_blank" rel="noopener">Official Full RHP (NSE Archive) ↗</a>` : ""}
+        <a class="btn btn-primary btn-sm" href="${escapeHtml(d.registrarUrl || "https://in.mpms.mufg.com/Initial_Offer/public-issues.html")}" target="_blank" rel="noopener">Check Allotment ↗</a>
+      </div>
+    </div>
+
+    <section class="detail-hero glass-plane">
+      <div class="detail-hero-top">
+        <div class="detail-identity">
+          <div class="mono-avatar detail-avatar" style="background:${getGrad(d.symbol)}">${getInitials(d.name)}</div>
+          <div>
+            <h1 class="detail-title">${escapeHtml(d.name)}</h1>
+            <div class="detail-badges">
+              <span class="badge ${statusBadgeClass(d.status)}">${escapeHtml(d.status || "Pipeline")}</span>
+              <span class="badge ${d.board === "SME" ? "badge-cyan" : "badge-indigo"}">${escapeHtml(d.board || "Mainboard")} · ${escapeHtml(d.exchange || "NSE & BSE")}</span>
+              <span class="badge badge-neutral mono">${escapeHtml(d.symbol)}</span>
+              ${en?.incorporated && en.incorporated !== "N/A (see RHP)" ? `<span class="badge badge-neutral">Inc. ${escapeHtml(en.incorporated)} (${en.ageYears} yrs)</span>` : ""}
+            </div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em">Consolidated Live Sub.</div>
+          <div class="mono" style="font-size:1.85rem;font-weight:800;color:var(--emerald)">${d.subscriptionTotal > 0 ? d.subscriptionTotal.toFixed(2) + "x" : d.isPipeline ? "DRHP" : "—"}</div>
+          <div class="muted" style="font-size:0.72rem">${escapeHtml(d.liveUpdatedAt || "")}</div>
+        </div>
+      </div>
+
+      <div class="detail-kpis">
+        <div class="kpi-orb">
+          <div class="kpi-label">Price Band</div>
+          <div class="kpi-num mono" style="font-size:1.15rem">${escapeHtml(d.priceRange || "TBA")}</div>
+        </div>
+        <div class="kpi-orb">
+          <div class="kpi-label">Issue Size</div>
+          <div class="kpi-num indigo mono" style="font-size:1.15rem">${totalCr ? fmtCr(totalCr) : escapeHtml(d.issueSizeNote || "See RHP")}</div>
+        </div>
+        <div class="kpi-orb">
+          <div class="kpi-label">Fresh Issue %</div>
+          <div class="kpi-num emerald mono" style="font-size:1.15rem">${freshPct != null ? freshPct + "%" : escapeHtml(d.issueType || "—")}</div>
+        </div>
+        <div class="kpi-orb">
+          <div class="kpi-label">Bid Lot / Min. Ticket</div>
+          <div class="kpi-num cyan mono" style="font-size:1.05rem">${lotSize ? `${lotSize} · ${fmtRs(lotSize * priceMax)}` : "TBA"}</div>
+        </div>
+        <div class="kpi-orb">
+          <div class="kpi-label">Listing Date</div>
+          <div class="kpi-num amber mono" style="font-size:1.1rem">${escapeHtml(d.listingDate || d.expectedWindow || "TBA")}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instant Executive Summary: Pros, Cons, History & Allotment Odds (Above the Fold!) -->
+    ${
+      en
+        ? `
+      <div class="detail-grid-2">
+        <section class="detail-card glass-plane" style="margin-bottom:0">
+          <div class="detail-card-head"><h2 style="color:var(--emerald)">Strengths / Pros (From RHP)</h2><span class="badge badge-emerald">Disclosed</span></div>
+          ${en.strengths
+            .map((s) => `<div class="bullet-card pro"><div class="bullet-head"><span>${escapeHtml(s.title)}</span></div><div class="bullet-body">${escapeHtml(s.detail)}</div></div>`)
+            .join("")}
+        </section>
+        <section class="detail-card glass-plane" style="margin-bottom:0">
+          <div class="detail-card-head"><h2 style="color:var(--rose)">Risk Factors / Cons (From RHP)</h2><span class="badge badge-rose">Disclosed</span></div>
+          ${en.risks
+            .map((r) => `<div class="bullet-card con"><div class="bullet-head"><span>${escapeHtml(r.title)}</span></div><div class="bullet-body">${escapeHtml(r.detail)}</div></div>`)
+            .join("")}
+        </section>
+      </div>`
+        : ""
+    }
+
+    ${
+      allotmentPct != null
+        ? `
+      <section class="detail-card glass-plane" style="background:linear-gradient(125deg,rgba(255,111,89,0.09),rgba(78,205,196,0.09),rgba(255,209,102,0.12))">
+        <div class="detail-card-head">
+          <h2>Mathematical Retail Allotment Odds (Live Formula)</h2>
+          <span class="badge badge-amber">Pure Math: 1 ÷ Retail Times</span>
+        </div>
+        <div class="calc-output-box" style="margin-top:0">
+          <div>
+            <div class="kv-k">Live Retail Subscription</div>
+            <div class="kv-v mono" style="font-size:1.35rem;color:var(--brand-bright)">${retailTimes.toFixed(2)}x</div>
+          </div>
+          <div>
+            <div class="kv-k">Approx. Chance / PAN</div>
+            <div class="kv-v mono" style="font-size:1.35rem;color:var(--emerald)">${allotmentPct}%</div>
+          </div>
+          <div>
+            <div class="kv-k">Estimated Lottery Odds</div>
+            <div class="kv-v mono" style="font-size:1.35rem;color:var(--orchid)">~1 in ${oneInN}</div>
+          </div>
+        </div>
+        <p class="muted" style="font-size:0.74rem;margin:10px 0 0">Objective ratio calculated from live NSE retail share demand only (actual lottery uses valid UPI applications, not raw share multiples). No Apply/Avoid or listing-price forecast.</p>
+      </section>`
+        : ""
+    }
+
+    <!-- Official Documents Strip (REAL FULL FILINGS — Zero 6-page demo PDFs!) -->
+    <section class="detail-card glass-plane">
+      <div class="detail-card-head">
+        <h2>Official Full Offer Documents &amp; RHP Filings</h2>
+        <span class="badge badge-cyan">Full Official Filings (Not Demo PDFs)</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        ${(d.documents || [])
+          .map(
+            (doc) => `<a class="btn btn-glass btn-sm" href="${escapeHtml(doc.url)}" target="_blank" rel="noopener">📄 ${escapeHtml(doc.title)} ↗</a>`
+          )
+          .join("")}
+        <button class="btn btn-primary btn-sm" data-nav="reader">Upload &amp; Analyze Full RHP PDF →</button>
+      </div>
+      <p class="muted" style="font-size:0.76rem;margin:12px 0 0">
+        NSE publishes full official RHPs (typically 300–500+ pages) as ZIP archives on <code>nsearchives.nseindia.com</code>. Open directly in your browser to download the full PDF, or check SEBI's Public Issues portal for direct PDF copies.
+      </p>
+    </section>
+
+    ${
+      d.categories?.length
+        ? `
+      <section class="detail-card glass-plane">
+        <div class="detail-card-head">
+          <h2>Live Category-Wise Subscription (NSE Consolidated)</h2>
+          <span class="badge badge-emerald">${escapeHtml(d.liveUpdatedAt)}</span>
+        </div>
+        <div class="detail-grid-2" style="margin-bottom:0">
+          <div>
+            ${cats
+              .map(
+                (c, i) => `
+              <div class="bar-row">
+                <div class="bar-head">
+                  <span>${escapeHtml(c.category.replace("Qualified Institutional Buyers(QIBs)", "QIB (Institutional)").replace("Non Institutional Investors(Bid amount of more than Ten Lakh Rupees)", "bNII (> ₹10 Lakh)").replace("Non Institutional Investors(Bid amount of more than Two Lakh Rupees upto Ten Lakh Rupees)", "sNII (₹2–10 Lakh)").replace("Retail Individual Investors(RIIs)", "Retail Individual (RII)"))}</span>
+                  <strong class="mono">${c.times != null ? c.times.toFixed(2) + "x" : "—"}</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${c.times ? Math.min(100, (c.times / maxCatTimes) * 100) : 0}%;background:${["#f95738", "#c026d3", "#d97706", "#059669", "#e11d48", "#ff8c24"][i % 6]}"></div></div>
+              </div>`
+              )
+              .join("")}
+          </div>
+          <div class="table-wrap">
+            <table class="spatial-table" style="min-width:0">
+              <thead><tr><th>Category</th><th>Offered</th><th>Bid For</th><th>Times</th></tr></thead>
+              <tbody class="mono">
+                ${cats
+                  .map(
+                    (c) => `<tr>
+                    <td style="font-family:var(--font-body);font-size:0.79rem">${escapeHtml(c.srNo)} ${escapeHtml(c.category.split("(")[0].trim())}</td>
+                    <td>${fmtNum(c.offered)}</td>
+                    <td>${fmtNum(c.bid)}</td>
+                    <td><strong>${c.times != null ? c.times.toFixed(2) + "x" : "—"}</strong></td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>`
+        : ""
+    }
+
+    ${
+      freshPct != null || Object.keys(d.issueInfo || {}).length
+        ? `
+      <div class="detail-grid-2">
+        ${
+          freshPct != null
+            ? `
+          <section class="detail-card glass-plane" style="margin-bottom:0">
+            <div class="detail-card-head">
+              <h2>Fresh Issue vs. Offer for Sale</h2>
+              <span class="badge badge-neutral">Verified Structure</span>
+            </div>
+            <div class="split-bar-lg">
+              <div class="fresh-fill" style="width:${freshPct}%"></div>
+              <div class="ofs-fill" style="width:${ofsPct}%"></div>
+            </div>
+            <div class="split-legend">
+              <span><strong style="color:var(--emerald)">Fresh Issue:</strong> <span class="mono">${fmtCr(freshCr)} (${freshPct}%)</span></span>
+              <span><strong style="color:var(--amber)">OFS:</strong> <span class="mono">${fmtCr(ofsCr)} (${ofsPct}%)</span></span>
+            </div>
+            ${
+              lotSize && priceMax
+                ? `
+              <div class="slider-row" style="margin-top:20px">
+                <div class="slider-label-row">
+                  <span>Application Lot Calculator (Upper Band ₹${priceMax})</span>
+                  <strong class="mono" id="lotCountVal">1 Lot (${lotSize} sh.)</strong>
+                </div>
+                <input type="range" id="lotSlider" min="1" max="15" value="1" />
+              </div>
+              <div class="calc-output-box">
+                <div><div class="kv-k">Shares</div><div class="kv-v mono" id="calcShares">${fmtNum(lotSize)}</div></div>
+                <div><div class="kv-k">Amount Blocked</div><div class="kv-v mono" id="calcAmount">${fmtRs(lotSize * priceMax)}</div></div>
+                <div><div class="kv-k">Bucket</div><div class="kv-v" id="calcBucket">${lotSize * priceMax <= 200000 ? "Retail" : "NII"}</div></div>
+              </div>`
+                : ""
+            }
+          </section>`
+            : ""
+        }
+
+        ${
+          Object.keys(d.issueInfo || {}).length
+            ? `
+          <section class="detail-card glass-plane" style="margin-bottom:0">
+            <div class="detail-card-head">
+              <h2>Official Exchange Issue Parameters</h2>
+              <span class="badge badge-indigo">From NSE API</span>
+            </div>
+            <div class="kv-list" style="grid-template-columns:1fr">
+              ${Object.entries(d.issueInfo)
+                .filter(([k]) => !["Symbol", "Issue Size"].includes(k))
+                .slice(0, 7)
+                .map(
+                  ([k, v]) => `
+                <div class="kv-item">
+                  <div class="kv-k">${escapeHtml(k)}</div>
+                  <div class="kv-v" style="font-size:0.82rem;font-weight:500">${escapeHtml(v)}</div>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </section>`
+            : ""
+        }
+      </div>`
+        : ""
+    }
+
+    ${
+      en
+        ? `
+      <section class="detail-card glass-plane">
+        <div class="detail-card-head">
+          <h2>Company History, Business &amp; Key Clients (From RHP)</h2>
+          <span class="badge badge-neutral">${escapeHtml(en.hq)}${en.incorporated && en.incorporated !== "N/A (see RHP)" ? ` · Est. ${escapeHtml(en.incorporated)}` : ""}</span>
+        </div>
+        <p class="secondary" style="margin:0 0 14px;font-size:0.92rem">${escapeHtml(en.businessSummary)}</p>
+        <p class="muted" style="margin:0 0 10px;font-size:0.82rem">${escapeHtml(en.clients?.note || "")}</p>
+        <div class="chip-wrap">
+          ${(en.clients?.named || []).map((cl) => `<span class="client-chip">${escapeHtml(cl)}</span>`).join("")}
+        </div>
+      </section>
+
+      <section class="detail-card glass-plane">
+        <div class="detail-card-head">
+          <h2>Restated Financials (₹ Crores)</h2>
+          <span class="badge badge-indigo">Public Filing Summary</span>
+        </div>
+        <div class="detail-grid-2" style="margin-bottom:0;align-items:center">
+          <div>${buildFinancialChart(en.financials)}</div>
+          <div class="table-wrap">
+            <table class="spatial-table" style="min-width:0">
+              <thead><tr><th>Period</th><th>Revenue</th><th>EBITDA</th><th>PAT</th><th>Margin</th></tr></thead>
+              <tbody class="mono">
+                ${en.financials
+                  .map(
+                    (f) => `<tr>
+                    <td><strong>${escapeHtml(f.period)}</strong></td>
+                    <td>${f.revenue}</td>
+                    <td>${f.ebitda != null ? f.ebitda : "—"}</td>
+                    <td style="color:${f.pat < 0 ? "var(--rose)" : "var(--emerald)"}">${f.pat}</td>
+                    <td>${escapeHtml(f.margin)}</td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="muted" style="font-size:0.74rem;margin:10px 0 0">${escapeHtml(en.financialNote)}</p>
+      </section>`
+        : d.isPipeline
+        ? `
+      <section class="detail-card glass-plane">
+        <div class="detail-card-head"><h2>Upcoming SEBI DRHP Pipeline Entry</h2><span class="badge badge-amber">${escapeHtml(d.stage)}</span></div>
+        <p class="secondary" style="margin:0;font-size:0.9rem">
+          This company has filed draft paperwork (DRHP) with SEBI or is on the 2027 IPO watchlist. Final price band, lot size, and live bidding dates appear automatically in the <strong>Open</strong> tab once NSE activates bidding and the full RHP is registered.
+        </p>
+      </section>`
+        : `
+      <section class="detail-card glass-plane">
+        <div class="detail-card-head"><h2>Instant RHP Summary for ${escapeHtml(d.name)}</h2><span class="badge badge-cyan">RHP Intelligence</span></div>
+        <p class="secondary" style="margin:0 0 12px;font-size:0.88rem">
+          Open the official full RHP from the links above, or jump straight to the <strong>RHP Reader</strong> to view structured Pros, Risks, Clients, and Financials across active issues.
+        </p>
+        <button class="btn btn-primary btn-sm" data-nav="reader">Open RHP Reader →</button>
+      </section>`
+    }
+  `;
+
+  const lotSlider = document.getElementById("lotSlider");
+  lotSlider?.addEventListener("input", () => {
+    const lots = Number(lotSlider.value);
+    const shares = lots * lotSize;
+    const amt = shares * priceMax;
+    document.getElementById("lotCountVal").textContent = `${lots} Lot${lots > 1 ? "s" : ""} (${fmtNum(shares)} sh.)`;
+    document.getElementById("calcShares").textContent = fmtNum(shares);
+    document.getElementById("calcAmount").textContent = fmtRs(amt);
+    document.getElementById("calcBucket").textContent = amt <= 200000 ? "Retail (RII)" : amt <= 1000000 ? "sNII" : "bNII";
+  });
+
+  bindSharedHandlers();
+}
+
+/* =====================================================================
+   View 3: Side-by-Side Live Compare
+   ===================================================================== */
+function renderCompare() {
+  const openOpts = state.catalog.filter((x) => x.status === "Open");
+  const allChoices = openOpts.length ? openOpts : state.catalog.slice(0, 12);
+  const items = state.compareData.length ? state.compareData : allChoices.slice(0, 3);
+
+  const metrics = [
+    ["Symbol", (x) => `<span class="mono">${escapeHtml(x.symbol)}</span>`],
+    ["Board", (x) => escapeHtml(x.board || "—")],
+    ["Price Band", (x) => `<span class="mono">${escapeHtml(x.priceRange || "TBA")}</span>`],
+    ["Issue Size", (x) => `<strong class="mono">${(x.enrichment?.issueSizeCr ?? x.issueSizeCr) ? fmtCr(x.enrichment?.issueSizeCr ?? x.issueSizeCr) : "—"}</strong>`],
+    ["Fresh Issue", (x) => `<span class="mono" style="color:var(--emerald)">${x.enrichment?.freshCr != null ? fmtCr(x.enrichment.freshCr) : "—"}</span>`],
+    ["OFS (Exit)", (x) => `<span class="mono" style="color:var(--amber)">${x.enrichment?.ofsCr != null ? fmtCr(x.enrichment.ofsCr) : "—"}</span>`],
+    ["Live Sub. (Total)", (x) => `<strong class="mono">${x.subscriptionTotal > 0 ? x.subscriptionTotal.toFixed(2) + "x" : "—"}</strong>`],
+    ["Min. Lot Size", (x) => `<span class="mono">${x.enrichment?.lotSize ?? x.lotSize ?? "—"}</span>`],
+    ["Listing Date", (x) => `<span class="mono">${escapeHtml(x.enrichment?.listingDate || x.listingDate || "TBA")}</span>`],
+    ["FY26 Revenue", (x) => `<span class="mono">${x.enrichment?.financials?.[2] ? fmtCr(x.enrichment.financials[2].revenue) : "See RHP"}</span>`],
+    ["FY26 PAT", (x) => `<span class="mono">${x.enrichment?.financials?.[2] ? fmtCr(x.enrichment.financials[2].pat) : "See RHP"}</span>`],
+  ];
+
+  root.innerHTML = `
+    <div class="section-head" style="margin-top:6px">
+      <div>
+        <h1 class="section-title">Compare Live Open IPOs</h1>
+        <p class="section-sub">Side-by-side real NSE data + RHP filing metrics. Zero scores or Apply/Avoid verdicts.</p>
+      </div>
+    </div>
+
+    <section class="directory-card glass-plane">
+      <div class="compare-selectors">
+        ${[0, 1, 2]
+          .map(
+            (slot) => `
+          <label>
+            <span class="muted" style="font-size:0.72rem;text-transform:uppercase;display:block;margin-bottom:6px">Slot 0${slot + 1}</span>
+            <select class="spatial-select" data-compare-slot="${slot}">
+              ${allChoices
+                .map(
+                  (c) => `<option value="${escapeHtml(c.symbol)}" ${state.compareSymbols[slot] === c.symbol ? "selected" : ""}>${escapeHtml(c.name)} (${escapeHtml(c.symbol)})</option>`
+                )
+                .join("")}
+            </select>
+          </label>`
+          )
+          .join("")}
+      </div>
+
+      <div class="table-wrap">
+        <table class="spatial-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              ${items.map((x) => `<th><button style="background:none;border:none;color:var(--text-primary);font-weight:700;cursor:pointer;padding:0;text-align:left" data-open-sym="${escapeHtml(x.symbol)}">${escapeHtml(x.name || x.symbol)} →</button></th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${metrics.map(([lbl, fn]) => `<tr><td><strong>${lbl}</strong></td>${items.map((x) => `<td>${fn(x)}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+
+  root.querySelectorAll("[data-compare-slot]").forEach((sel) =>
+    sel.addEventListener("change", async () => {
+      state.compareSymbols[Number(sel.dataset.compareSlot)] = sel.value;
+      await loadCompareData();
+      renderCompare();
+    })
+  );
+
+  bindSharedHandlers();
+}
+
+/* =====================================================================
+   View 4: Instant User-Ready RHP Analysis Hub & Optional PDF Upload
+   ===================================================================== */
+function renderReader() {
+  const openItems = state.catalog.filter((x) => x.status === "Open");
+  const activeSym = state.readerSelectedSym || openItems[0]?.symbol || "OSWALCABLE";
+  const activeItem = openItems.find((x) => x.symbol === activeSym) || openItems[0];
+  const d = state.readerDetail && state.readerDetail.symbol === activeSym ? state.readerDetail : null;
+  const en = d?.enrichment || null;
+
+  root.innerHTML = `
+    <div class="section-head" style="margin-top:6px">
+      <div>
+        <h1 class="section-title">Instant RHP Analysis &amp; Filings</h1>
+        <p class="section-sub">Click any live IPO for an instant breakdown of its Red Herring Prospectus — Strengths, Risks, Clients, Financials, Fresh vs. OFS, and direct official download links.</p>
+      </div>
+      <span class="badge badge-emerald">Direct Analysis Ready</span>
+    </div>
+
+    <div class="reader-layout">
+      <aside class="reader-sidebar glass-plane">
+        <div>
+          <div class="muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Live IPO Filings (Click to Analyze)</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${openItems
+              .map(
+                (ipo) => `
+              <button class="pdf-list-btn ${!state.localPdfUrl && activeSym === ipo.symbol ? "active" : ""}" data-reader-sym="${escapeHtml(ipo.symbol)}" style="${!state.localPdfUrl && activeSym === ipo.symbol ? "background:var(--brand-soft);border-color:var(--brand)" : ""}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <strong style="font-size:0.86rem">${escapeHtml(ipo.name)}</strong>
+                  <span class="mono" style="font-size:0.75rem;font-weight:700;color:var(--emerald)">${ipo.subscriptionTotal > 0 ? ipo.subscriptionTotal.toFixed(1) + "x" : ""}</span>
+                </div>
+                <div class="muted mono" style="font-size:0.71rem;margin-top:3px">${ipo.board} · ${escapeHtml(ipo.priceRange)} · Close ${escapeHtml(ipo.closeDate)}</div>
+              </button>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <label class="dropzone" id="pdfDropzone" style="margin-top:4px">
+          <input type="file" id="localPdfInput" accept="application/pdf" hidden />
+          <div style="font-weight:700;font-size:0.87rem;margin-bottom:3px">Analyze Any Other RHP PDF</div>
+          <div class="muted" style="font-size:0.74rem">Upload a PDF to preview &amp; summarize instantly</div>
+        </label>
+
+        ${
+          state.localPdfUrl
+            ? `
+          <button class="btn btn-primary btn-sm" id="runAiAnalyzeBtn" ${state.aiBusy ? "disabled" : ""}>
+            ${state.aiBusy ? "Summarizing Filing…" : "Generate Instant Summary"}
+          </button>
+          <button class="btn btn-glass btn-sm" id="clearLocalPdfBtn">← Back to Live Analyses</button>`
+            : ""
+        }
+
+        <a class="pdf-list-btn" href="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11" target="_blank" rel="noopener" style="display:block;text-decoration:none;border-color:rgba(124,59,94,0.35)">
+          <div style="font-weight:700;font-size:0.82rem;color:var(--orchid)">SEBI Official RHP Archive ↗</div>
+          <div class="muted" style="font-size:0.7rem;margin-top:2px">Browse all official public issue filings</div>
+        </a>
+      </aside>
+
+      <section class="reader-stage glass-plane" style="padding:24px;overflow-y:auto">
+        ${
+          state.localPdfUrl
+            ? `
+          <div class="detail-card-head" style="margin-bottom:12px">
+            <div>
+              <span class="badge badge-cyan">Uploaded Filing</span>
+              <h2 style="margin-top:4px">${escapeHtml(state.localPdfName)}</h2>
+            </div>
+            <a class="btn btn-primary btn-sm" href="${state.localPdfUrl}" target="_blank" rel="noopener">Full Screen ↗</a>
+          </div>
+          ${state.aiError ? `<div class="bullet-card con" style="margin-bottom:12px">${escapeHtml(state.aiError)}</div>` : ""}
+          ${
+            state.aiAnalysis
+              ? `<div class="bullet-card pro" style="margin-bottom:14px">
+                  <div class="bullet-head"><span>Structured RHP Breakdown</span><span class="badge badge-emerald">Instant Extract</span></div>
+                  <p class="bullet-body" style="margin:6px 0">${escapeHtml(state.aiAnalysis.companySummary || "")}</p>
+                  <p class="bullet-body" style="margin:4px 0"><strong>Fresh vs OFS:</strong> ${escapeHtml(state.aiAnalysis.freshVsOfs || "See PDF")}</p>
+                  <p class="bullet-body" style="margin:4px 0"><strong>Strengths:</strong> ${(state.aiAnalysis.disclosedStrengths || []).map(escapeHtml).join(" · ")}</p>
+                  <p class="bullet-body" style="margin:4px 0"><strong>Risks:</strong> ${(state.aiAnalysis.disclosedRisks || []).map(escapeHtml).join(" · ")}</p>
+                </div>`
+              : ""
+          }
+          <iframe class="reader-frame" src="${state.localPdfUrl}" title="${escapeHtml(state.localPdfName)}" style="min-height:540px;border-radius:14px;border:1px solid var(--divider)"></iframe>`
+            : !d
+            ? `<div style="padding:48px;text-align:center"><span class="badge badge-emerald">Loading RHP Analysis…</span></div>`
+            : `
+          <div class="detail-card-head">
+            <div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px">
+                <span class="badge badge-emerald">${escapeHtml(d.status)} · ${d.subscriptionTotal > 0 ? d.subscriptionTotal.toFixed(2) + "x Sub." : ""}</span>
+                <span class="badge badge-indigo">${escapeHtml(d.board)} · ${escapeHtml(d.exchange)}</span>
+                ${en?.incorporated && en.incorporated !== "N/A (see RHP)" ? `<span class="badge badge-amber">Inc. ${escapeHtml(en.incorporated)}</span>` : ""}
+              </div>
+              <h2 style="font-size:1.45rem;margin:0">${escapeHtml(d.name)}</h2>
+              <div class="muted" style="font-size:0.8rem;margin-top:3px">${escapeHtml(d.sector || "")} · Price Band <strong class="mono">${escapeHtml(d.priceRange || "TBA")}</strong></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <a class="btn btn-primary btn-sm" href="${escapeHtml(d.officialRhpUrl)}" target="_blank" rel="noopener">Full Official RHP ↗</a>
+              <button class="btn btn-glass btn-sm" data-open-sym="${escapeHtml(d.symbol)}">Full Bid Book →</button>
+            </div>
+          </div>
+
+          ${
+            en
+              ? `
+            <p class="secondary" style="font-size:0.9rem;margin:0 0 16px">${escapeHtml(en.businessSummary)}</p>
+            <div class="kv-list" style="margin:0 0 18px;grid-template-columns:repeat(3,minmax(0,1fr))">
+              <div class="kv-item"><div class="kv-k">Issue Size</div><div class="kv-v mono">${fmtCr(en.issueSizeCr)}</div></div>
+              <div class="kv-item"><div class="kv-k">Fresh Issue</div><div class="kv-v mono" style="color:var(--emerald)">${fmtCr(en.freshCr)}</div></div>
+              <div class="kv-item"><div class="kv-k">Offer for Sale</div><div class="kv-v mono" style="color:var(--amber)">${fmtCr(en.ofsCr)}</div></div>
+            </div>
+
+            <div class="detail-grid-2" style="margin-bottom:16px">
+              <div>
+                <h3 style="margin:0 0 10px;font-size:0.95rem;color:var(--emerald)">Key Strengths (From RHP)</h3>
+                ${en.strengths.map((s) => `<div class="bullet-card pro"><div class="bullet-head"><span>${escapeHtml(s.title)}</span></div><div class="bullet-body">${escapeHtml(s.detail)}</div></div>`).join("")}
+              </div>
+              <div>
+                <h3 style="margin:0 0 10px;font-size:0.95rem;color:var(--rose)">Key Risk Factors (From RHP)</h3>
+                ${en.risks.map((r) => `<div class="bullet-card con"><div class="bullet-head"><span>${escapeHtml(r.title)}</span></div><div class="bullet-body">${escapeHtml(r.detail)}</div></div>`).join("")}
+              </div>
+            </div>
+
+            <div style="margin-bottom:16px">
+              <h3 style="margin:0 0 8px;font-size:0.92rem">Key Clients &amp; Financial Snapshot</h3>
+              <div class="chip-wrap" style="margin-bottom:14px">
+                ${(en.clients?.named || []).map((cl) => `<span class="client-chip">${escapeHtml(cl)}</span>`).join("")}
+              </div>
+              ${buildFinancialChart(en.financials)}
+            </div>`
+              : `<p class="secondary">Open the full official filing documents below or upload the downloaded PDF to generate an instant structured summary.</p>`
+          }
+
+          <div style="margin-top:12px;padding-top:14px;border-top:1px solid var(--divider)">
+            <div class="muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Official Download Links (${escapeHtml(d.symbol)})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              ${(d.documents || []).map((doc) => `<a class="btn btn-glass btn-sm" href="${escapeHtml(doc.url)}" target="_blank" rel="noopener">📄 ${escapeHtml(doc.title)} ↗</a>`).join("")}
+            </div>
+          </div>`
+        }
+      </section>
+    </div>
+  `;
+
+  root.querySelectorAll("[data-reader-sym]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      state.localPdfUrl = null;
+      state.localPdfName = null;
+      state.readerSelectedSym = btn.dataset.readerSym;
+      state.readerDetail = null;
+      renderReader();
+      try {
+        const res = await fetch(`/api/ipo/${encodeURIComponent(state.readerSelectedSym)}`);
+        state.readerDetail = await res.json();
+      } catch {
+        state.readerDetail = null;
+      }
+      renderReader();
+    })
+  );
+
+  document.getElementById("clearLocalPdfBtn")?.addEventListener("click", () => {
+    if (state.localPdfUrl) URL.revokeObjectURL(state.localPdfUrl);
+    state.localPdfUrl = null;
+    state.localPdfName = null;
+    renderReader();
+  });
+
+  const fileInput = document.getElementById("localPdfInput");
+  const dropzone = document.getElementById("pdfDropzone");
+  const handleFile = (file) => {
+    if (!file || file.type !== "application/pdf") return;
+    if (state.localPdfUrl) URL.revokeObjectURL(state.localPdfUrl);
+    state.localPdfUrl = URL.createObjectURL(file);
+    state.localPdfName = file.name;
+    state.localPdfFile = file;
+    state.aiAnalysis = null;
+    state.aiError = null;
+    renderReader();
+  };
+  fileInput?.addEventListener("change", (e) => handleFile(e.target.files?.[0]));
+  dropzone?.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("dragover");
+  });
+  dropzone?.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone?.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    handleFile(e.dataTransfer?.files?.[0]);
+  });
+
+  document.getElementById("runAiAnalyzeBtn")?.addEventListener("click", async () => {
+    if (!state.localPdfFile) return;
+    state.aiBusy = true;
+    state.aiError = null;
+    renderReader();
+    try {
+      const slice = await state.localPdfFile.slice(0, 1_200_000).text();
+      const cleaned = slice.replace(/[^\x20-\x7E\n]/g, " ").replace(/\s{2,}/g, " ").slice(0, 26000);
+      const res = await fetch("/api/analyze-rhp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleaned, fileName: state.localPdfName }),
+      });
+      const json = await res.json();
+      if (!res.ok) state.aiError = json.message || json.error || "Unable to summarize PDF.";
+      else state.aiAnalysis = json.analysis;
+    } catch (err) {
+      state.aiError = err.message;
+    } finally {
+      state.aiBusy = false;
+      renderReader();
+    }
+  });
+
+  bindSharedHandlers();
+}
+
+/* =====================================================================
+   View 5: Compliance & Live Architecture
+   ===================================================================== */
+function renderCompliance() {
+  root.innerHTML = `
+    <div class="section-head" style="margin-top:6px">
+      <div>
+        <h1 class="section-title">SEBI-Aware Compliance &amp; Live Data Architecture</h1>
+        <p class="section-sub">How ArthaLens runs live without GMP, price-target predictions, or unregistered advice.</p>
+      </div>
+      <span class="badge badge-emerald">NSE Live + SEBI Pipeline</span>
+    </div>
+
+    <div class="compliance-grid">
+      <section class="detail-card glass-plane" style="margin-bottom:0">
+        <div class="detail-card-head"><h2 style="color:var(--emerald)">Live Data Sources Connected</h2><span class="badge badge-emerald">Active</span></div>
+        <div class="bullet-card pro"><div class="bullet-head"><span>NSE Live Current Issues API</span></div><div class="bullet-body">Streams Open IPOs (Oswal Cables, Shriram Food, Transline, Conceptia) with live NSE+BSE consolidated bid books.</div></div>
+        <div class="bullet-card pro"><div class="bullet-head"><span>NSE Past Public Issues Archive</span></div><div class="bullet-body">Searches across 1,500+ historical Indian IPOs directly on the backend.</div></div>
+        <div class="bullet-card pro"><div class="bullet-head"><span>SEBI DRHP Pipeline &amp; Official Full RHP Links</span></div><div class="bullet-body">Tracks newly filed draft prospectuses and links straight to full official filings instead of placeholder PDFs.</div></div>
+      </section>
+
+      <section class="detail-card glass-plane" style="margin-bottom:0">
+        <div class="detail-card-head"><h2 style="color:var(--rose)">Intentionally Excluded</h2><span class="badge badge-rose">SEBI-Safe</span></div>
+        <div class="bullet-card con"><div class="bullet-head"><span>Zero GMP &amp; Unofficial Estimates</span></div><div class="bullet-body">No grey-market premiums, Kostak, or "+X% Exp. gain" labels.</div></div>
+        <div class="bullet-card con"><div class="bullet-head"><span>Zero Apply / Avoid Calls</span></div><div class="bullet-body">Factual filing summaries only — leaving every investment choice to the investor.</div></div>
+        <div class="bullet-card con"><div class="bullet-head"><span>API Keys Never Exposed</span></div><div class="bullet-body">Gemini &amp; custom feed keys live strictly in server-side <code>.env</code>.</div></div>
+      </section>
+    </div>
+  `;
+  bindSharedHandlers();
+}
+
+/* =====================================================================
+   Router & Shared UI Controls
+   ===================================================================== */
+function render() {
+  applyThemeAndLang();
+  document.querySelectorAll(".nav-pill").forEach((pill) => {
+    const target = state.view === "detail" ? "discover" : state.view;
+    pill.classList.toggle("active", pill.dataset.nav === target);
+  });
+
+  if (state.view === "discover") renderDiscover();
+  else if (state.view === "detail") renderDetail();
+  else if (state.view === "compare") renderCompare();
+  else if (state.view === "reader") renderReader();
+  else if (state.view === "compliance") renderCompliance();
+
+  attachSpatialTilt();
+}
+
+async function navigate(view, symbol) {
+  state.view = view;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const url = new URL(window.location.href);
+  url.search = "";
+  if (view === "detail" && symbol) {
+    state.selectedSymbol = symbol;
+    url.searchParams.set("ipo", symbol);
+    window.history.replaceState({}, "", url.toString());
+    await loadDetail(symbol);
+    document.title = `${state.activeDetail?.name || symbol} IPO Subscription & RHP — ArthaLens Live`;
+    return;
+  }
+  if (view !== "discover") url.searchParams.set("view", view);
+  window.history.replaceState({}, "", url.toString());
+  document.title = "ArthaLens Live — Real-Time Spatial IPO Research & Official RHP Hub";
+  if (view === "compare") {
+    await loadCompareData();
+  }
+  if (view === "reader" && !state.localPdfUrl) {
+    const firstSym = state.readerSelectedSym || state.catalog.find((x) => x.status === "Open")?.symbol || "OSWALCABLE";
+    state.readerSelectedSym = firstSym;
+    fetch(`/api/ipo/${encodeURIComponent(firstSym)}`)
+      .then((r) => r.json())
+      .then((det) => {
+        state.readerDetail = det;
+        if (state.view === "reader") renderReader();
+      })
+      .catch(() => {});
+  }
+  render();
+}
+
+function bindSharedHandlers() {
+  root.querySelectorAll("[data-open-sym]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      navigate("detail", el.dataset.openSym);
+    });
+  });
+  root.querySelectorAll("[data-nav]").forEach((el) => {
+    el.addEventListener("click", () => navigate(el.dataset.nav));
+  });
+}
+
+function attachSpatialTilt() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("[data-tilt]").forEach((card) => {
+    const strength = card.dataset.tilt === "subtle" ? 2.2 : 4;
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(1100px) rotateX(${(-y * strength).toFixed(2)}deg) rotateY(${(x * strength).toFixed(2)}deg)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg)";
+    });
+  });
+}
+
+/* Header & Global Events */
+document.querySelectorAll(".topbar [data-nav], .footer-shell [data-nav]").forEach((el) => {
+  el.addEventListener("click", () => navigate(el.dataset.nav));
+});
+
+document.getElementById("themeToggleBtn").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  applyThemeAndLang();
+});
+
+document.getElementById("langToggleBtn").addEventListener("click", () => {
+  state.lang = state.lang === "hi" ? "en" : "hi";
+  render();
+});
+
+document.getElementById("forceSyncBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("forceSyncBtn");
+  btn.textContent = "Syncing…";
+  await fetch("/api/sync", { method: "POST" });
+  await loadCatalog();
+  btn.textContent = "↻ Sync Live";
+  if (state.view === "discover") renderDiscover();
+  if (state.view === "detail" && state.selectedSymbol) await loadDetail(state.selectedSymbol);
+});
+
+/* Standard Search Modal (No Ctrl+K shortcut!) */
+const searchModal = document.getElementById("searchModal");
+const searchInput = document.getElementById("globalSearchInput");
+const searchResults = document.getElementById("globalSearchResults");
+
+async function runModalSearch(query) {
+  searchResults.innerHTML = `<div class="muted" style="padding:18px;text-align:center">Searching live NSE archive…</div>`;
+  try {
+    const res = await fetch(`/api/ipos?status=All&q=${encodeURIComponent(query)}&limit=40`);
+    const data = await res.json();
+    const hits = data.items || [];
+    searchResults.innerHTML =
+      hits
+        .map(
+          (ipo) => `
+        <button class="search-item" data-pick-sym="${escapeHtml(ipo.symbol)}">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="mono-avatar" style="width:34px;height:34px;border-radius:10px;font-size:0.74rem;background:${getGrad(ipo.symbol)}">${getInitials(ipo.name)}</div>
+            <div>
+              <div style="font-weight:700;font-size:0.88rem">${escapeHtml(ipo.name)}</div>
+              <div class="muted" style="font-size:0.73rem"><span class="mono">${escapeHtml(ipo.symbol)}</span> · ${ipo.board} · ${escapeHtml(ipo.dateRange)}</div>
+            </div>
+          </div>
+          <span class="badge ${statusBadgeClass(ipo.status)}">${ipo.status}</span>
+        </button>`
+        )
+        .join("") || `<div class="muted" style="padding:22px;text-align:center">No matches found for "${escapeHtml(query)}".</div>`;
+
+    searchResults.querySelectorAll("[data-pick-sym]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        searchModal.hidden = true;
+        navigate("detail", btn.dataset.pickSym);
+      })
+    );
+  } catch (err) {
+    searchResults.innerHTML = `<div class="muted" style="padding:18px;text-align:center">Search error: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+document.getElementById("openSearchBtn").addEventListener("click", () => {
+  searchModal.hidden = false;
+  searchInput.value = "";
+  runModalSearch("");
+  setTimeout(() => searchInput.focus(), 20);
+});
+document.getElementById("closeSearchBtn").addEventListener("click", () => (searchModal.hidden = true));
+document.getElementById("globalSearchSubmitBtn").addEventListener("click", () => runModalSearch(searchInput.value));
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    runModalSearch(searchInput.value);
+  }
+});
+let debounceTimer = null;
+searchInput.addEventListener("input", () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => runModalSearch(searchInput.value), 240);
+});
+searchModal.addEventListener("click", (e) => {
+  if (e.target === searchModal) searchModal.hidden = true;
+});
+
+/* Boot Live App (supports direct shareable URLs like ?ipo=OSWALCABLE) */
+(async function boot() {
+  applyThemeAndLang();
+  root.innerHTML = `<section class="detail-hero glass-plane" style="text-align:center;padding:60px"><span class="badge badge-emerald">Connecting to Live NSE India…</span><h2 style="margin:14px 0 0;font-family:var(--font-display)">Loading real-time IPO feed</h2></section>`;
+  await loadCatalog();
+  const params = new URLSearchParams(window.location.search);
+  const deepIpo = params.get("ipo");
+  const deepView = params.get("view");
+  if (deepIpo) {
+    state.view = "detail";
+    state.selectedSymbol = deepIpo.toUpperCase();
+    await loadDetail(state.selectedSymbol);
+    document.title = `${state.activeDetail?.name || deepIpo} IPO Subscription & RHP — ArthaLens Live`;
+  } else if (["compare", "reader", "compliance"].includes(deepView)) {
+    state.view = deepView;
+    if (deepView === "compare") await loadCompareData();
+    if (deepView === "reader") {
+      const firstSym = state.catalog.find((x) => x.status === "Open")?.symbol || "OSWALCABLE";
+      state.readerSelectedSym = firstSym;
+      state.readerDetail = await fetch(`/api/ipo/${encodeURIComponent(firstSym)}`).then((r) => r.json()).catch(() => null);
+    }
+    render();
+  } else {
+    render();
+  }
+  // Auto-refresh live open IPO data every 90 seconds
+  setInterval(async () => {
+    await loadCatalog();
+    if (state.view === "discover") renderDiscover();
+  }, 90000);
+})();

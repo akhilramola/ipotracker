@@ -1,0 +1,8 @@
+.env
+.env.*
+scripts/
+rhp/
+node_modules/
+README.md
+render.yaml
+.git/
