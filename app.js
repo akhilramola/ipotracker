@@ -79,12 +79,12 @@ const fmtNum = (n) => (n != null && Number.isFinite(Number(n)) ? Number(n).toLoc
 const fmtRs = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const AVATAR_GRADS = [
-  "linear-gradient(145deg, #1b4d3e, #2c3531)",
-  "linear-gradient(145deg, #2c3531, #4a5a52)",
-  "linear-gradient(145deg, #286b56, #1b4d3e)",
-  "linear-gradient(145deg, #6b7f62, #3e5240)",
-  "linear-gradient(145deg, #8b7021, #4f4118)",
-  "linear-gradient(145deg, #3a4f45, #1b4d3e)",
+  "linear-gradient(145deg, #ea580c, #f97316)",
+  "linear-gradient(145deg, #f97316, #fb923c)",
+  "linear-gradient(145deg, #c2410c, #ea580c)",
+  "linear-gradient(145deg, #d97706, #ea580c)",
+  "linear-gradient(145deg, #0f766e, #0d9488)",
+  "linear-gradient(145deg, #2c2420, #ea580c)",
 ];
 
 function getInitials(name) {
@@ -208,9 +208,9 @@ function buildFinancialChart(rows) {
       const cx = padL + groupW * i + groupW / 2;
       const startX = cx - (barW * seriesCount + gap * (seriesCount - 1)) / 2;
       const series = [
-        { k: "Revenue", v: r.revenue || 0, c: "#1b4d3e" },
-        ...(hasEbitda ? [{ k: "EBITDA", v: r.ebitda || 0, c: "#6b7f62" }] : []),
-        { k: "PAT", v: Math.max(0, r.pat || 0), c: (r.pat || 0) < 0 ? "#9f2d3a" : "#d4af37", raw: r.pat },
+        { k: "Revenue", v: r.revenue || 0, c: "#ea580c" },
+        ...(hasEbitda ? [{ k: "EBITDA", v: r.ebitda || 0, c: "#f59e0b" }] : []),
+        { k: "PAT", v: Math.max(0, r.pat || 0), c: (r.pat || 0) < 0 ? "#dc2626" : "#059669", raw: r.pat },
       ];
       return (
         series
@@ -238,9 +238,9 @@ function buildFinancialChart(rows) {
         ${grid}${bars}
       </svg>
       <div class="chart-legend">
-        <span><span class="legend-dot" style="background:#1b4d3e"></span>Revenue / Total Income (₹ Cr)</span>
-        ${hasEbitda ? `<span><span class="legend-dot" style="background:#6b7f62"></span>EBITDA (₹ Cr)</span>` : ""}
-        <span><span class="legend-dot" style="background:#d4af37"></span>PAT (₹ Cr)</span>
+        <span><span class="legend-dot" style="background:#ea580c"></span>Revenue / Total Income (₹ Cr)</span>
+        ${hasEbitda ? `<span><span class="legend-dot" style="background:#f59e0b"></span>EBITDA (₹ Cr)</span>` : ""}
+        <span><span class="legend-dot" style="background:#059669"></span>PAT (₹ Cr)</span>
       </div>
     </div>
   `;
@@ -260,16 +260,16 @@ function renderDiscover() {
       const ofsPct = freshPct != null ? 100 - freshPct : null;
       const subCell =
         ipo.status === "Open" && ipo.subscriptionTotal > 0
-          ? `<span class="mono" style="font-weight:700;color:${ipo.subscriptionTotal >= 10 ? "var(--emerald)" : "var(--brand-bright)"}">${ipo.subscriptionTotal.toFixed(2)}x</span><div class="muted" style="font-size:0.68rem">NSE+BSE</div>`
+          ? `<span class="mono" style="font-weight:700;color:${ipo.subscriptionTotal >= 10 ? "var(--emerald)" : "var(--brand-bright)"}">${ipo.subscriptionTotal.toFixed(2)}x</span><div class="muted" style="font-size:var(--fs-xs)">NSE+BSE</div>`
           : ipo.status === "Upcoming"
-          ? `<span class="badge badge-amber" style="font-size:0.65rem">${escapeHtml(ipo.stage || "DRHP Filed")}</span>`
-          : `<span class="muted mono" style="font-size:0.75rem">${escapeHtml(ipo.listingDate || "Listed")}</span>`;
+          ? `<span class="badge badge-amber" style="font-size:var(--fs-xs)">${escapeHtml(ipo.stage || "DRHP Filed")}</span>`
+          : `<span class="muted mono" style="font-size:var(--fs-xs)">${escapeHtml(ipo.listingDate || "Listed")}</span>`;
 
       const structureCell =
         freshPct != null
-          ? `<div class="mono" style="font-size:0.73rem;display:flex;justify-content:space-between"><span style="color:var(--emerald)">F ${freshPct}%</span><span style="color:var(--amber)">OFS ${ofsPct}%</span></div>
+          ? `<div class="mono" style="font-size:var(--fs-xs);display:flex;justify-content:space-between"><span style="color:var(--emerald)">F ${freshPct}%</span><span style="color:var(--amber)">OFS ${ofsPct}%</span></div>
              <div class="fresh-ofs-mini"><div class="fresh-fill" style="width:${freshPct}%"></div><div class="ofs-fill" style="width:${ofsPct}%"></div></div>`
-          : `<span class="muted" style="font-size:0.76rem">${escapeHtml(ipo.issueType || ipo.issueSizeNote || "Check RHP")}</span>`;
+          : `<span class="muted" style="font-size:var(--fs-xs)">${escapeHtml(ipo.issueType || ipo.issueSizeNote || "Check RHP")}</span>`;
 
       return `
         <tr data-open-sym="${escapeHtml(ipo.symbol)}">
@@ -288,7 +288,7 @@ function renderDiscover() {
           </td>
           <td>
             <span class="badge ${statusBadgeClass(ipo.status)}">${ipo.status}</span>
-            <div class="muted mono" style="font-size:0.72rem;margin-top:4px">${escapeHtml(ipo.dateRange)}</div>
+            <div class="muted mono" style="font-size:var(--fs-xs);margin-top:4px">${escapeHtml(ipo.dateRange)}</div>
           </td>
           <td class="mono">${escapeHtml(ipo.priceRange)}</td>
           <td class="mono" style="font-weight:600">${ipo.issueSizeCr ? fmtCr(ipo.issueSizeCr) : escapeHtml(ipo.issueSizeNote || "—")}</td>
@@ -354,7 +354,7 @@ function renderDiscover() {
                     <div>
                       <div class="snap-name">${escapeHtml(ipo.name)}</div>
                       <div class="snap-meta">
-                        <span class="badge ${ipo.board === "SME" ? "badge-cyan" : "badge-indigo"}" style="padding:2px 7px;font-size:0.64rem">${ipo.board}</span>
+                        <span class="badge ${ipo.board === "SME" ? "badge-cyan" : "badge-indigo"}" style="padding:2px 7px;font-size:var(--fs-xs)">${ipo.board}</span>
                         <span class="mono">${escapeHtml(ipo.priceRange)}</span>
                         <span>· ${escapeHtml(ipo.closeDate)}</span>
                       </div>
@@ -366,7 +366,7 @@ function renderDiscover() {
                   </button>`
                     )
                     .join("")
-                : `<div class="muted" style="padding:18px;text-align:center;font-size:0.84rem">Click "Open" filter below or "Sync Live" to refresh current issues.</div>`
+                : `<div class="muted" style="padding:18px;text-align:center;font-size:var(--fs-sm)">Click "Open" filter below or "Sync Live" to refresh current issues.</div>`
             }
           </div>
         </div>
@@ -563,18 +563,18 @@ function renderDetail() {
           </div>
         </div>
         <div style="text-align:right">
-          <div class="muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em">Consolidated Live Sub.</div>
-          <div class="mono" style="font-size:1.85rem;font-weight:800;color:var(--emerald)">${d.subscriptionTotal > 0 ? d.subscriptionTotal.toFixed(2) + "x" : d.isPipeline ? "DRHP" : "—"}</div>
-          <div class="muted" style="font-size:0.72rem">${escapeHtml(d.liveUpdatedAt || "")}</div>
+          <div class="muted" style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.06em">Consolidated Live Sub.</div>
+          <div class="mono" style="font-size:var(--fs-xl);font-weight:800;color:var(--emerald)">${d.subscriptionTotal > 0 ? d.subscriptionTotal.toFixed(2) + "x" : d.isPipeline ? "DRHP" : "—"}</div>
+          <div class="muted" style="font-size:var(--fs-xs)">${escapeHtml(d.liveUpdatedAt || "")}</div>
         </div>
       </div>
 
       <div class="detail-kpis">
-        <div class="kpi-orb"><div class="kpi-label">Price Band</div><div class="kpi-num mono" style="font-size:1.15rem">${escapeHtml(d.priceRange || "TBA")}</div></div>
-        <div class="kpi-orb"><div class="kpi-label">Issue Size</div><div class="kpi-num indigo mono" style="font-size:1.15rem">${totalCr ? fmtCr(totalCr) : escapeHtml(d.issueSizeNote || "See RHP")}</div></div>
-        <div class="kpi-orb"><div class="kpi-label">Fresh Issue %</div><div class="kpi-num emerald mono" style="font-size:1.15rem">${freshPct != null ? freshPct + "%" : escapeHtml(d.issueType || "—")}</div></div>
-        <div class="kpi-orb"><div class="kpi-label">Bid Lot / Ticket</div><div class="kpi-num cyan mono" style="font-size:1.05rem">${lotSize ? `${lotSize} · ${fmtRs(lotSize * priceMax)}` : "TBA"}</div></div>
-        <div class="kpi-orb"><div class="kpi-label">Listing Date</div><div class="kpi-num amber mono" style="font-size:1.1rem">${escapeHtml(d.listingDate || d.expectedWindow || "TBA")}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Price Band</div><div class="kpi-num mono" style="font-size:var(--fs-lg)">${escapeHtml(d.priceRange || "TBA")}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Issue Size</div><div class="kpi-num indigo mono" style="font-size:var(--fs-lg)">${totalCr ? fmtCr(totalCr) : escapeHtml(d.issueSizeNote || "See RHP")}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Fresh Issue %</div><div class="kpi-num emerald mono" style="font-size:var(--fs-lg)">${freshPct != null ? freshPct + "%" : escapeHtml(d.issueType || "—")}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Bid Lot / Ticket</div><div class="kpi-num cyan mono" style="font-size:var(--fs-lg)">${lotSize ? `${lotSize} · ${fmtRs(lotSize * priceMax)}` : "TBA"}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Listing Date</div><div class="kpi-num amber mono" style="font-size:var(--fs-lg)">${escapeHtml(d.listingDate || d.expectedWindow || "TBA")}</div></div>
       </div>
     </section>
 
@@ -611,7 +611,7 @@ function renderDetail() {
         </div>
         <div class="insight-box gold">
           <div class="kv-k">Capital Quality</div>
-          <div class="insight-val" style="font-size:1rem;color:${freshPct === 0 ? "var(--rose)" : freshPct >= 65 ? "var(--emerald)" : "var(--amber)"}">${escapeHtml(capitalLabel)}</div>
+          <div class="insight-val" style="font-size:var(--fs-sm);color:${freshPct === 0 ? "var(--rose)" : freshPct >= 65 ? "var(--emerald)" : "var(--amber)"}">${escapeHtml(capitalLabel)}</div>
           <div class="insight-sub">${freshCr != null ? `Fresh ₹${freshCr} · OFS ₹${ofsCr} Cr` : "Issue structure"}</div>
         </div>
         <div class="insight-box sage">
@@ -650,7 +650,7 @@ function renderDetail() {
           </div>
         </div>
         <div class="insight-callout"><strong>Key Insight:</strong> ${escapeHtml(finInsight)}</div>
-        <p class="muted" style="font-size:0.73rem;margin:8px 0 0">${escapeHtml(en.financialNote)}</p>
+        <p class="muted" style="font-size:var(--fs-xs);margin:8px 0 0">${escapeHtml(en.financialNote)}</p>
       </section>
 
       <!-- MODULE 02 & 03: Balance Sheet Health + Business Model Analysis -->
@@ -664,7 +664,7 @@ function renderDetail() {
             <div class="kv-item"><div class="kv-k">Debt / Equity</div><div class="kv-v mono">${escapeHtml(en.balanceSheet?.debtToEquity || "See RHP")}</div></div>
             <div class="kv-item"><div class="kv-k">Total Borrowings</div><div class="kv-v mono">${escapeHtml(en.balanceSheet?.borrowingsCr || "See RHP")}</div></div>
             <div class="kv-item"><div class="kv-k">Net Worth</div><div class="kv-v mono">${escapeHtml(en.balanceSheet?.netWorthCr || "See RHP")}</div></div>
-            <div class="kv-item"><div class="kv-k">Working Capital</div><div class="kv-v" style="font-size:0.78rem;font-weight:500">${escapeHtml(en.balanceSheet?.workingCapitalNote || "Verify in RHP")}</div></div>
+            <div class="kv-item"><div class="kv-k">Working Capital</div><div class="kv-v" style="font-size:var(--fs-xs);font-weight:500">${escapeHtml(en.balanceSheet?.workingCapitalNote || "Verify in RHP")}</div></div>
           </div>
           <div class="insight-callout"><strong>Balance Sheet Insight:</strong> ${escapeHtml(en.balanceSheet?.insight || "Verify full debt, receivables & inventory schedules inside official RHP.")}</div>
         </section>
@@ -674,12 +674,12 @@ function renderDetail() {
             <h2><span class="mod-num">03</span>Business Model Analysis</h2>
             <span class="badge badge-cyan">${escapeHtml(en.hq)}</span>
           </div>
-          <p class="secondary" style="margin:0 0 10px;font-size:0.86rem">${escapeHtml(en.businessSummary)}</p>
+          <p class="secondary" style="margin:0 0 10px;font-size:var(--fs-sm)">${escapeHtml(en.businessSummary)}</p>
           <div class="kv-list" style="margin-top:0">
-            <div class="kv-item"><div class="kv-k">Geography</div><div class="kv-v" style="font-size:0.8rem;font-weight:500">${escapeHtml(en.businessModel?.geography || "See RHP")}</div></div>
-            <div class="kv-item"><div class="kv-k">Supplier Dependency</div><div class="kv-v" style="font-size:0.8rem;font-weight:500">${escapeHtml(en.businessModel?.supplierDependency || "See RHP")}</div></div>
+            <div class="kv-item"><div class="kv-k">Geography</div><div class="kv-v" style="font-size:var(--fs-sm);font-weight:500">${escapeHtml(en.businessModel?.geography || "See RHP")}</div></div>
+            <div class="kv-item"><div class="kv-k">Supplier Dependency</div><div class="kv-v" style="font-size:var(--fs-sm);font-weight:500">${escapeHtml(en.businessModel?.supplierDependency || "See RHP")}</div></div>
           </div>
-          <div class="muted" style="font-size:0.76rem;margin-top:10px"><strong>Key Clients:</strong> ${escapeHtml(en.businessModel?.concentration || en.clients?.note || "")}</div>
+          <div class="muted" style="font-size:var(--fs-xs);margin-top:10px"><strong>Key Clients:</strong> ${escapeHtml(en.businessModel?.concentration || en.clients?.note || "")}</div>
           <div class="chip-wrap">
             ${(en.clients?.named || []).map((cl) => `<span class="client-chip">${escapeHtml(cl)}</span>`).join("")}
           </div>
@@ -698,7 +698,7 @@ function renderDetail() {
           <div class="kv-item"><div class="kv-k">Disclosed EPS</div><div class="kv-v mono">${en.epsLatest ? "₹" + en.epsLatest : "Check RHP"}</div></div>
           <div class="kv-item"><div class="kv-k">Price Band</div><div class="kv-v mono">₹${priceMin}–₹${priceMax}</div></div>
         </div>
-        <p class="muted" style="font-size:0.78rem;margin:0 0 12px">${escapeHtml(en.epsNote || "")}</p>
+        <p class="muted" style="font-size:var(--fs-xs);margin:0 0 12px">${escapeHtml(en.epsNote || "")}</p>
         ${
           lotSize && priceMax
             ? `
@@ -739,8 +739,8 @@ function renderDetail() {
             <div class="kv-item"><div class="kv-k">Pre-Issue Holding</div><div class="kv-v mono">${escapeHtml(en.promoter?.preHolding || "See RHP")}</div></div>
             <div class="kv-item"><div class="kv-k">Post-Issue Holding</div><div class="kv-v mono">${escapeHtml(en.promoter?.postHolding || "See RHP")}</div></div>
           </div>
-          <p class="secondary" style="font-size:0.83rem;margin:12px 0 6px"><strong>Promoters:</strong> ${escapeHtml(en.promoter?.names || "Verify in RHP")}</p>
-          <p class="muted" style="font-size:0.79rem;margin:0 0 8px">${escapeHtml(en.promoter?.governanceNote || "")}</p>
+          <p class="secondary" style="font-size:var(--fs-sm);margin:12px 0 6px"><strong>Promoters:</strong> ${escapeHtml(en.promoter?.names || "Verify in RHP")}</p>
+          <p class="muted" style="font-size:var(--fs-xs);margin:0 0 8px">${escapeHtml(en.promoter?.governanceNote || "")}</p>
           <div class="insight-callout"><strong>RHP Checklist:</strong> ${escapeHtml(en.promoter?.pledgeNote || "Verify pledged shares, related-party transactions, and litigation disclosures inside official RHP.")}</div>
         </section>
 
@@ -771,7 +771,7 @@ function renderDetail() {
           ${(en.objects || [])
             .map((o) => {
               const share = freshCr > 0 ? Math.min(100, Math.round((o.amountCr / freshCr) * 100)) : 100;
-              return `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(o.label)}</span><strong class="mono">₹${o.amountCr} Cr</strong></div><div class="bar-track"><div class="bar-fill" style="width:${share}%;background:${freshCr === 0 ? "var(--gold)" : "var(--emerald-deep)"}"></div></div><div class="muted" style="font-size:0.72rem;margin-top:2px">${escapeHtml(o.note || "")}</div></div>`;
+              return `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(o.label)}</span><strong class="mono">₹${o.amountCr} Cr</strong></div><div class="bar-track"><div class="bar-fill" style="width:${share}%;background:${freshCr === 0 ? "var(--gold)" : "var(--emerald-deep)"}"></div></div><div class="muted" style="font-size:var(--fs-xs);margin-top:2px">${escapeHtml(o.note || "")}</div></div>`;
             })
             .join("")}
         </section>
@@ -787,12 +787,12 @@ function renderDetail() {
               <thead><tr><th>Company</th><th>P/E</th><th>Notes</th></tr></thead>
               <tbody>
                 ${(en.peers || [])
-                  .map((p) => `<tr style="${p.isSelf ? "background:var(--brand-soft)" : ""}"><td><strong>${escapeHtml(p.name)}</strong></td><td class="mono">${escapeHtml(p.pe)}</td><td class="muted" style="font-size:0.75rem">${escapeHtml(p.note)}</td></tr>`)
+                  .map((p) => `<tr style="${p.isSelf ? "background:var(--brand-soft)" : ""}"><td><strong>${escapeHtml(p.name)}</strong></td><td class="mono">${escapeHtml(p.pe)}</td><td class="muted" style="font-size:var(--fs-xs)">${escapeHtml(p.note)}</td></tr>`)
                   .join("")}
               </tbody>
             </table>
           </div>
-          <p class="muted" style="font-size:0.72rem;margin:10px 0 0">Neutral peer listing from RHP filings — verify exact latest P/B, EV/EBITDA, and margins against current exchange disclosures.</p>
+          <p class="muted" style="font-size:var(--fs-xs);margin:10px 0 0">Neutral peer listing from RHP filings — verify exact latest P/B, EV/EBITDA, and margins against current exchange disclosures.</p>
         </section>
       </div>
 
@@ -803,9 +803,9 @@ function renderDetail() {
           <span class="badge badge-amber">Cash Conversion Check</span>
         </div>
         <div class="kv-list" style="margin-top:0;grid-template-columns:1fr">
-          <div class="kv-item"><div class="kv-k">Operating Cash Flow Signal</div><div class="kv-v" style="font-size:0.84rem;font-weight:500">${escapeHtml(en.earningsQuality?.cashFlowFlag || "Verify in official RHP")}</div></div>
-          <div class="kv-item"><div class="kv-k">Margin Trajectory</div><div class="kv-v" style="font-size:0.84rem;font-weight:500">${escapeHtml(en.earningsQuality?.marginTrend || "—")}</div></div>
-          <div class="kv-item"><div class="kv-k">Seasonality / One-Off Watch</div><div class="kv-v" style="font-size:0.84rem;font-weight:500">${escapeHtml(en.earningsQuality?.exceptionalNote || "—")}</div></div>
+          <div class="kv-item"><div class="kv-k">Operating Cash Flow Signal</div><div class="kv-v" style="font-size:var(--fs-sm);font-weight:500">${escapeHtml(en.earningsQuality?.cashFlowFlag || "Verify in official RHP")}</div></div>
+          <div class="kv-item"><div class="kv-k">Margin Trajectory</div><div class="kv-v" style="font-size:var(--fs-sm);font-weight:500">${escapeHtml(en.earningsQuality?.marginTrend || "—")}</div></div>
+          <div class="kv-item"><div class="kv-k">Seasonality / One-Off Watch</div><div class="kv-v" style="font-size:var(--fs-sm);font-weight:500">${escapeHtml(en.earningsQuality?.exceptionalNote || "—")}</div></div>
         </div>
       </section>
 
@@ -838,11 +838,11 @@ function renderDetail() {
           <span class="badge badge-amber">Pure Math: 1 ÷ Retail Times</span>
         </div>
         <div class="calc-output-box" style="margin-top:0">
-          <div><div class="kv-k">Live Retail Sub.</div><div class="kv-v mono" style="font-size:1.35rem;color:var(--brand-bright)">${retailTimes.toFixed(2)}x</div></div>
-          <div><div class="kv-k">Approx. Chance / PAN</div><div class="kv-v mono" style="font-size:1.35rem;color:var(--emerald)">${allotmentPct}%</div></div>
-          <div><div class="kv-k">Estimated Lottery Odds</div><div class="kv-v mono" style="font-size:1.35rem;color:var(--orchid)">~1 in ${oneInN}</div></div>
+          <div><div class="kv-k">Live Retail Sub.</div><div class="kv-v mono" style="font-size:var(--fs-lg);color:var(--brand-bright)">${retailTimes.toFixed(2)}x</div></div>
+          <div><div class="kv-k">Approx. Chance / PAN</div><div class="kv-v mono" style="font-size:var(--fs-lg);color:var(--emerald)">${allotmentPct}%</div></div>
+          <div><div class="kv-k">Estimated Lottery Odds</div><div class="kv-v mono" style="font-size:var(--fs-lg);color:var(--orchid)">~1 in ${oneInN}</div></div>
         </div>
-        <p class="muted" style="font-size:0.74rem;margin:10px 0 0">Objective ratio calculated from live NSE retail share demand only. No Apply/Avoid or listing-price forecast.</p>
+        <p class="muted" style="font-size:var(--fs-xs);margin:10px 0 0">Objective ratio calculated from live NSE retail share demand only. No Apply/Avoid or listing-price forecast.</p>
       </section>`
         : ""
     }
@@ -862,7 +862,7 @@ function renderDetail() {
           .join("")}
         <button class="btn btn-primary btn-sm" data-nav="reader">Upload &amp; Analyze Full RHP PDF →</button>
       </div>
-      <p class="muted" style="font-size:0.76rem;margin:12px 0 0">
+      <p class="muted" style="font-size:var(--fs-xs);margin:12px 0 0">
         NSE publishes full official RHPs (typically 300–500+ pages) as ZIP archives on <code>nsearchives.nseindia.com</code>. Open directly in your browser to download the full PDF, or check SEBI's Public Issues portal for direct PDF copies.
       </p>
     </section>
@@ -885,7 +885,7 @@ function renderDetail() {
                   <span>${escapeHtml(c.category.replace("Qualified Institutional Buyers(QIBs)", "QIB (Institutional)").replace("Non Institutional Investors(Bid amount of more than Ten Lakh Rupees)", "bNII (> ₹10 Lakh)").replace("Non Institutional Investors(Bid amount of more than Two Lakh Rupees upto Ten Lakh Rupees)", "sNII (₹2–10 Lakh)").replace("Retail Individual Investors(RIIs)", "Retail Individual (RII)"))}</span>
                   <strong class="mono">${c.times != null ? c.times.toFixed(2) + "x" : "—"}</strong>
                 </div>
-                <div class="bar-track"><div class="bar-fill" style="width:${c.times ? Math.min(100, (c.times / maxCatTimes) * 100) : 0}%;background:${["#1b4d3e", "#2c3531", "#5f7250", "#9a7a14", "#286b56", "#9f2d3a"][i % 6]}"></div></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${c.times ? Math.min(100, (c.times / maxCatTimes) * 100) : 0}%;background:${["#ea580c", "#f97316", "#f59e0b", "#059669", "#0d9488", "#dc2626"][i % 6]}"></div></div>
               </div>`
               )
               .join("")}
@@ -897,7 +897,7 @@ function renderDetail() {
                 ${cats
                   .map(
                     (c) => `<tr>
-                    <td style="font-family:var(--font-body);font-size:0.79rem">${escapeHtml(c.srNo)} ${escapeHtml(c.category.split("(")[0].trim())}</td>
+                    <td style="font-family:var(--font-body);font-size:var(--fs-xs)">${escapeHtml(c.srNo)} ${escapeHtml(c.category.split("(")[0].trim())}</td>
                     <td>${fmtNum(c.offered)}</td>
                     <td>${fmtNum(c.bid)}</td>
                     <td><strong>${c.times != null ? c.times.toFixed(2) + "x" : "—"}</strong></td>
@@ -969,7 +969,7 @@ function renderDetail() {
                   ([k, v]) => `
                 <div class="kv-item">
                   <div class="kv-k">${escapeHtml(k)}</div>
-                  <div class="kv-v" style="font-size:0.82rem;font-weight:500">${escapeHtml(v)}</div>
+                  <div class="kv-v" style="font-size:var(--fs-sm);font-weight:500">${escapeHtml(v)}</div>
                 </div>`
                 )
                 .join("")}
@@ -986,7 +986,7 @@ function renderDetail() {
         ? `
       <section class="detail-card glass-plane">
         <div class="detail-card-head"><h2>Upcoming SEBI DRHP Pipeline Entry</h2><span class="badge badge-amber">${escapeHtml(d.stage)}</span></div>
-        <p class="secondary" style="margin:0;font-size:0.9rem">
+        <p class="secondary" style="margin:0;font-size:var(--fs-sm)">
           This company has filed draft paperwork (DRHP) with SEBI or is on the 2027 IPO watchlist. All 10 analytical modules populate automatically once final RHP disclosures and NSE bidding open.
         </p>
       </section>`
@@ -994,7 +994,7 @@ function renderDetail() {
         ? `
       <section class="detail-card glass-plane">
         <div class="detail-card-head"><h2>Instant RHP Summary for ${escapeHtml(d.name)}</h2><span class="badge badge-cyan">RHP Intelligence</span></div>
-        <p class="secondary" style="margin:0 0 12px;font-size:0.88rem">
+        <p class="secondary" style="margin:0 0 12px;font-size:var(--fs-sm)">
           Open the official full RHP from the links above, or jump straight to the <strong>RHP Reader</strong> to analyze uploaded filings across all 10 categories.
         </p>
         <button class="btn btn-primary btn-sm" data-nav="reader">Open RHP Reader →</button>
@@ -1053,7 +1053,7 @@ function renderCompare() {
           .map(
             (slot) => `
           <label>
-            <span class="muted" style="font-size:0.72rem;text-transform:uppercase;display:block;margin-bottom:6px">Slot 0${slot + 1}</span>
+            <span class="muted" style="font-size:var(--fs-xs);text-transform:uppercase;display:block;margin-bottom:6px">Slot 0${slot + 1}</span>
             <select class="spatial-select" data-compare-slot="${slot}">
               ${allChoices
                 .map(
@@ -1116,17 +1116,17 @@ function renderReader() {
     <div class="reader-layout">
       <aside class="reader-sidebar glass-plane">
         <div>
-          <div class="muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Live IPO Filings (Click to Analyze)</div>
+          <div class="muted" style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Live IPO Filings (Click to Analyze)</div>
           <div style="display:flex;flex-direction:column;gap:8px">
             ${openItems
               .map(
                 (ipo) => `
               <button class="pdf-list-btn ${!state.localPdfUrl && activeSym === ipo.symbol ? "active" : ""}" data-reader-sym="${escapeHtml(ipo.symbol)}" style="${!state.localPdfUrl && activeSym === ipo.symbol ? "background:var(--brand-soft);border-color:var(--brand)" : ""}">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                  <strong style="font-size:0.86rem">${escapeHtml(ipo.name)}</strong>
-                  <span class="mono" style="font-size:0.75rem;font-weight:700;color:var(--emerald)">${ipo.subscriptionTotal > 0 ? ipo.subscriptionTotal.toFixed(1) + "x" : ""}</span>
+                  <strong style="font-size:var(--fs-sm)">${escapeHtml(ipo.name)}</strong>
+                  <span class="mono" style="font-size:var(--fs-xs);font-weight:700;color:var(--emerald)">${ipo.subscriptionTotal > 0 ? ipo.subscriptionTotal.toFixed(1) + "x" : ""}</span>
                 </div>
-                <div class="muted mono" style="font-size:0.71rem;margin-top:3px">${ipo.board} · ${escapeHtml(ipo.priceRange)} · Close ${escapeHtml(ipo.closeDate)}</div>
+                <div class="muted mono" style="font-size:var(--fs-xs);margin-top:3px">${ipo.board} · ${escapeHtml(ipo.priceRange)} · Close ${escapeHtml(ipo.closeDate)}</div>
               </button>`
               )
               .join("")}
@@ -1135,8 +1135,8 @@ function renderReader() {
 
         <label class="dropzone" id="pdfDropzone" style="margin-top:4px">
           <input type="file" id="localPdfInput" accept="application/pdf" hidden />
-          <div style="font-weight:700;font-size:0.87rem;margin-bottom:3px">Analyze Any Other RHP PDF</div>
-          <div class="muted" style="font-size:0.74rem">Upload a PDF to preview &amp; summarize instantly</div>
+          <div style="font-weight:700;font-size:var(--fs-sm);margin-bottom:3px">Analyze Any Other RHP PDF</div>
+          <div class="muted" style="font-size:var(--fs-xs)">Upload a PDF to preview &amp; summarize instantly</div>
         </label>
 
         ${
@@ -1150,8 +1150,8 @@ function renderReader() {
         }
 
         <a class="pdf-list-btn" href="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11" target="_blank" rel="noopener" style="display:block;text-decoration:none;border-color:rgba(124,59,94,0.35)">
-          <div style="font-weight:700;font-size:0.82rem;color:var(--orchid)">SEBI Official RHP Archive ↗</div>
-          <div class="muted" style="font-size:0.7rem;margin-top:2px">Browse all official public issue filings</div>
+          <div style="font-weight:700;font-size:var(--fs-sm);color:var(--orchid)">SEBI Official RHP Archive ↗</div>
+          <div class="muted" style="font-size:var(--fs-xs);margin-top:2px">Browse all official public issue filings</div>
         </a>
       </aside>
 
@@ -1189,8 +1189,8 @@ function renderReader() {
                 <span class="badge badge-indigo">${escapeHtml(d.board)} · ${escapeHtml(d.exchange)}</span>
                 ${en?.incorporated && en.incorporated !== "N/A (see RHP)" ? `<span class="badge badge-amber">Inc. ${escapeHtml(en.incorporated)}</span>` : ""}
               </div>
-              <h2 style="font-size:1.45rem;margin:0">${escapeHtml(d.name)}</h2>
-              <div class="muted" style="font-size:0.8rem;margin-top:3px">${escapeHtml(d.sector || "")} · Price Band <strong class="mono">${escapeHtml(d.priceRange || "TBA")}</strong></div>
+              <h2 style="font-size:var(--fs-lg);margin:0">${escapeHtml(d.name)}</h2>
+              <div class="muted" style="font-size:var(--fs-sm);margin-top:3px">${escapeHtml(d.sector || "")} · Price Band <strong class="mono">${escapeHtml(d.priceRange || "TBA")}</strong></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
               <a class="btn btn-primary btn-sm" href="${escapeHtml(d.officialRhpUrl)}" target="_blank" rel="noopener">Full Official RHP ↗</a>
@@ -1201,7 +1201,7 @@ function renderReader() {
           ${
             en
               ? `
-            <p class="secondary" style="font-size:0.9rem;margin:0 0 16px">${escapeHtml(en.businessSummary)}</p>
+            <p class="secondary" style="font-size:var(--fs-sm);margin:0 0 16px">${escapeHtml(en.businessSummary)}</p>
             <div class="kv-list" style="margin:0 0 18px;grid-template-columns:repeat(3,minmax(0,1fr))">
               <div class="kv-item"><div class="kv-k">Issue Size</div><div class="kv-v mono">${fmtCr(en.issueSizeCr)}</div></div>
               <div class="kv-item"><div class="kv-k">Fresh Issue</div><div class="kv-v mono" style="color:var(--emerald)">${fmtCr(en.freshCr)}</div></div>
@@ -1220,7 +1220,7 @@ function renderReader() {
             </div>
 
             <div style="margin-bottom:16px">
-              <h3 style="margin:0 0 8px;font-size:0.92rem">Key Clients &amp; Financial Snapshot</h3>
+              <h3 style="margin:0 0 8px;font-size:var(--fs-sm)">Key Clients &amp; Financial Snapshot</h3>
               <div class="chip-wrap" style="margin-bottom:14px">
                 ${(en.clients?.named || []).map((cl) => `<span class="client-chip">${escapeHtml(cl)}</span>`).join("")}
               </div>
@@ -1230,7 +1230,7 @@ function renderReader() {
           }
 
           <div style="margin-top:12px;padding-top:14px;border-top:1px solid var(--divider)">
-            <div class="muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Official Download Links (${escapeHtml(d.symbol)})</div>
+            <div class="muted" style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Official Download Links (${escapeHtml(d.symbol)})</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
               ${(d.documents || []).map((doc) => `<a class="btn btn-glass btn-sm" href="${escapeHtml(doc.url)}" target="_blank" rel="noopener">📄 ${escapeHtml(doc.title)} ↗</a>`).join("")}
             </div>
@@ -1464,10 +1464,10 @@ async function runModalSearch(query) {
           (ipo) => `
         <button class="search-item" data-pick-sym="${escapeHtml(ipo.symbol)}">
           <div style="display:flex;align-items:center;gap:10px">
-            <div class="mono-avatar" style="width:34px;height:34px;border-radius:5px;font-size:0.74rem;background:${getGrad(ipo.symbol)}">${getInitials(ipo.name)}</div>
+            <div class="mono-avatar" style="width:34px;height:34px;border-radius:5px;font-size:var(--fs-xs);background:${getGrad(ipo.symbol)}">${getInitials(ipo.name)}</div>
             <div>
-              <div style="font-weight:700;font-size:0.88rem">${escapeHtml(ipo.name)}</div>
-              <div class="muted" style="font-size:0.73rem"><span class="mono">${escapeHtml(ipo.symbol)}</span> · ${ipo.board} · ${escapeHtml(ipo.dateRange)}</div>
+              <div style="font-weight:700;font-size:var(--fs-sm)">${escapeHtml(ipo.name)}</div>
+              <div class="muted" style="font-size:var(--fs-xs)"><span class="mono">${escapeHtml(ipo.symbol)}</span> · ${ipo.board} · ${escapeHtml(ipo.dateRange)}</div>
             </div>
           </div>
           <span class="badge ${statusBadgeClass(ipo.status)}">${ipo.status}</span>
