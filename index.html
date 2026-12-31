@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ea580c" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ArthaLens" />
   <title>ArthaLens — Live Indian IPO Research &amp; RHP Analysis</title>
   <meta name="description" content="Factual NSE &amp; BSE IPO subscription data, upcoming SEBI DRHP pipeline, and Red Herring Prospectus analysis. Zero GMP, zero price targets." />
   <meta name="robots" content="index, follow" />
@@ -16,9 +20,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
+  <!-- Dynamic Interactive Orange Launch Splash Screen -->
+  <div id="splashScreen" class="splash-screen" aria-label="Launching ArthaLens">
+    <div class="splash-center">
+      <div class="splash-logo-wrap">
+        <span class="splash-ring ring-1" aria-hidden="true"></span>
+        <span class="splash-ring ring-2" aria-hidden="true"></span>
+        <div class="splash-logo">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
+            <path d="M12 8V16M8.5 10.5L12 8L15.5 10.5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="splash-brand">ArthaLens</div>
+      <div class="splash-tag">Live IPO Research &amp; RHP Analytics</div>
+      <div class="splash-loader" aria-hidden="true"><span></span></div>
+    </div>
+    <div class="splash-credit">Made by <strong>Akhil Ramola</strong></div>
+  </div>
+
   <div class="ambient-bg" aria-hidden="true"></div>
 
   <!-- Floating Navigation -->
@@ -26,7 +50,7 @@
     <nav class="topbar liquid-glass" aria-label="Primary Navigation">
       <button class="brand-btn" data-nav="discover" aria-label="ArthaLens Home">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
             <path d="M12 8V16M8.5 10.5L12 8L15.5 10.5"/>
           </svg>
@@ -34,7 +58,7 @@
         <span class="brand-name">ArthaLens</span>
       </button>
 
-      <div class="nav-tabs" role="tablist" aria-label="IPO Status Views">
+      <div class="nav-tabs desktop-only" role="tablist" aria-label="IPO Status Views">
         <button class="nav-tab active" data-nav="discover" role="tab">All</button>
         <button class="nav-tab" data-quick-status="Open" role="tab">Open</button>
         <button class="nav-tab" data-quick-status="Upcoming" role="tab">Upcoming</button>
@@ -44,18 +68,25 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="control-btn btn-app-dl" id="openInstallBtn" aria-label="Download mobile app" title="Download mobile app">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>
+          </svg>
+          <span class="hide-sm">Get App</span>
+        </button>
+
         <button class="control-btn" id="openSearchBtn" aria-label="Search IPOs" title="Search IPOs">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/>
           </svg>
           <span class="hide-sm">Search</span>
         </button>
 
         <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle theme" title="Toggle theme">
-          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="sun-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/><path d="M12 3V5M12 19V21M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M3 12H5M19 12H21M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9"/>
           </svg>
-          <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="moon-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>
           </svg>
         </button>
@@ -75,7 +106,7 @@
           <span class="t-caption" id="ribbonText">Connecting to NSE India live feed...</span>
         </div>
         <button class="btn-outline btn-compact" id="forceSyncBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 12a8 8 0 11-2.34-5.66L20 8.5"/><path d="M20 4v4.5h-4.5"/>
           </svg>
           <span>Refresh Live Feed</span>
@@ -86,25 +117,53 @@
         <button class="text-link" data-nav="compare">Compare</button>
         <button class="text-link" data-nav="reader">RHP Reader</button>
         <button class="text-link" data-nav="compliance">Compliance</button>
+        <a class="text-link" href="./download/ArthaLens.apk" download="ArthaLens.apk">Download Android APK</a>
         <a class="text-link" href="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11" target="_blank" rel="noopener">SEBI Public Issues</a>
       </div>
-      <p class="t-caption muted">
-        Factual summaries of public filings only. ArthaLens is not registered with SEBI as an Investment Adviser or Research Analyst. Zero GMP, zero predicted listing prices, and zero apply/avoid recommendations. Verify final terms in the official RHP before investing.
-      </p>
+      <div class="footer-bottom">
+        <p class="t-caption muted">
+          Factual summaries of public filings only. ArthaLens is not registered with SEBI as an Investment Adviser or Research Analyst. Zero GMP, zero predicted listing prices, and zero apply/avoid recommendations.
+        </p>
+        <span class="t-caption strong c-accent">Made by Akhil Ramola</span>
+      </div>
     </div>
   </footer>
+
+  <!-- App-Style Mobile Bottom Navigation Bar (Phones <= 720px) -->
+  <nav class="mobile-bottom-nav liquid-glass" aria-label="Mobile Navigation">
+    <button class="mb-item active" data-nav="discover">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>
+      <span>All</span>
+    </button>
+    <button class="mb-item" data-quick-status="Open">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Open</span>
+    </button>
+    <button class="mb-item" data-quick-status="Upcoming">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+      <span>Upcoming</span>
+    </button>
+    <button class="mb-item" data-quick-status="Closed">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      <span>Closed</span>
+    </button>
+    <button class="mb-item" data-nav="reader">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>
+      <span>RHP</span>
+    </button>
+  </nav>
 
   <!-- Search Modal -->
   <div class="modal-backdrop" id="searchModal" hidden>
     <div class="modal-sheet liquid-glass" role="dialog" aria-modal="true" aria-label="Search IPOs">
       <div class="search-head">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/>
         </svg>
         <input type="text" id="globalSearchInput" placeholder="Search 1,500+ NSE IPOs (e.g. Oswal Cables, Carlsberg)" autocomplete="off" />
         <button class="btn-solid btn-compact" id="globalSearchSubmitBtn">Search</button>
         <button class="icon-btn" id="closeSearchBtn" aria-label="Close search">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6L6 18M6 6L18 18"/>
           </svg>
         </button>
@@ -113,9 +172,44 @@
     </div>
   </div>
 
+  <!-- Download / Install Mobile App Modal -->
+  <div class="modal-backdrop" id="installModal" hidden>
+    <div class="modal-sheet liquid-glass install-sheet" role="dialog" aria-modal="true" aria-label="Install ArthaLens App">
+      <div class="search-head" style="justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:12px">
+          <img src="./icons/icon-192.png" alt="ArthaLens logo" width="40" height="40" style="border-radius:10px" />
+          <div>
+            <div class="t-body strong">Install ArthaLens App</div>
+            <div class="t-caption">Made by Akhil Ramola · Android &amp; iOS</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeInstallBtn" aria-label="Close install dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6L18 18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="install-body">
+        <a class="btn-solid" href="./download/ArthaLens.apk" download="ArthaLens.apk" style="width:100%">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+          Download Android App (.APK)
+        </a>
+        <button class="btn-outline" id="pwaInstallBtn" style="width:100%" hidden>Install Instant App (Android / Desktop)</button>
+        <div class="item-row">
+          <span class="t-body strong">Android APK Install Tip</span>
+          <span class="t-caption">Tap Download above → Open <code>ArthaLens.apk</code> → Allow "Install unknown apps" if prompted → Enjoy fullscreen native app with orange splash screen.</span>
+        </div>
+        <div class="item-row">
+          <span class="t-body strong">iPhone (Safari)</span>
+          <span class="t-caption">Open this site in Safari → Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → Launches fullscreen with the ArthaLens orange icon.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Root -->
   <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=9"></script>
+  <script type="module" src="./app.js?v=10"></script>
 </body>
 </html>

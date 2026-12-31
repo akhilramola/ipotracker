@@ -404,7 +404,7 @@ function renderDiscover() {
         </form>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap desktop-table-wrap">
         <table class="data-table">
           <thead>
             <tr>
@@ -428,6 +428,48 @@ function renderDiscover() {
             }
           </tbody>
         </table>
+      </div>
+
+      <div class="mobile-ipo-list" aria-label="IPO Mobile Cards">
+        ${
+          state.catalog.length
+            ? state.catalog
+                .map(
+                  (ipo) => `
+                <button class="mobile-ipo-card" data-open-sym="${esc(ipo.symbol)}">
+                  <div class="m-card-top">
+                    <div class="snapshot-lead">
+                      ${companyLogo(ipo)}
+                      <div class="snapshot-left">
+                        <span class="t-body strong">${esc(ipo.name)}</span>
+                        <span class="t-caption num">${esc(ipo.symbol)} · ${esc(ipo.board)}</span>
+                      </div>
+                    </div>
+                    ${statusChip(ipo)}
+                  </div>
+                  <div class="m-card-meta">
+                    <div class="m-meta-item">
+                      <span class="t-caption">Listing</span>
+                      <span class="t-caption strong num" style="color:var(--text-primary)">${esc(ipo.listingDate || "TBA")}</span>
+                    </div>
+                    <div class="m-meta-item">
+                      <span class="t-caption">Price Band</span>
+                      <span class="t-caption strong num" style="color:var(--text-primary)">${esc(ipo.priceRange)}</span>
+                    </div>
+                    <div class="m-meta-item" style="text-align:right">
+                      <span class="t-caption">${ipo.status === "Open" ? "Live Sub." : "Final Sub."}</span>
+                      <span class="t-caption strong num ${ipo.subscriptionTotal >= 10 ? "c-pos" : "c-accent"}">${ipo.subscriptionTotal > 0 ? ipo.subscriptionTotal.toFixed(2) + "x" : ipo.status === "Upcoming" ? "DRHP" : "—"}</span>
+                    </div>
+                  </div>
+                </button>`
+                )
+                .join("")
+            : `<div class="surface-card" style="text-align:center"><p class="t-caption">${
+                state.statusFilter === "Open"
+                  ? "No IPOs are open for bidding on NSE today."
+                  : "No matching IPOs found."
+              }</p></div>`
+        }
       </div>
     </section>
 
@@ -1082,7 +1124,7 @@ function renderCompliance() {
    ===================================================================== */
 function render() {
   applyTheme();
-  document.querySelectorAll(".nav-tab").forEach((tab) => {
+  document.querySelectorAll(".nav-tab, .mb-item").forEach((tab) => {
     if (tab.dataset.quickStatus) {
       tab.classList.toggle("active", state.view === "discover" && state.statusFilter === tab.dataset.quickStatus);
     } else {
@@ -1148,7 +1190,7 @@ document.querySelectorAll("[data-quick-status]").forEach((btn) =>
     document.getElementById("ipoDirectory")?.scrollIntoView({ behavior: "smooth" });
   })
 );
-document.querySelectorAll(".topbar [data-nav], .footer-shell [data-nav]").forEach((el) =>
+document.querySelectorAll(".topbar [data-nav], .footer-shell [data-nav], .mobile-bottom-nav [data-nav]").forEach((el) =>
   el.addEventListener("click", () => navigate(el.dataset.nav))
 );
 document.getElementById("themeToggleBtn").addEventListener("click", () => {
@@ -1206,7 +1248,43 @@ searchModal.addEventListener("click", (e) => {
   if (e.target === searchModal) searchModal.hidden = true;
 });
 
+// Install / Download App Modal + PWA beforeinstallprompt
+let deferredInstallPrompt = null;
+const installModal = document.getElementById("installModal");
+const pwaInstallBtn = document.getElementById("pwaInstallBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (pwaInstallBtn) pwaInstallBtn.hidden = false;
+});
+pwaInstallBtn?.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  pwaInstallBtn.hidden = true;
+  if (installModal) installModal.hidden = true;
+});
+document.getElementById("openInstallBtn")?.addEventListener("click", () => {
+  if (installModal) installModal.hidden = false;
+});
+document.getElementById("closeInstallBtn")?.addEventListener("click", () => {
+  if (installModal) installModal.hidden = true;
+});
+installModal?.addEventListener("click", (e) => {
+  if (e.target === installModal) installModal.hidden = true;
+});
+
+function hideSplash() {
+  const s = document.getElementById("splashScreen");
+  if (!s) return;
+  s.classList.add("is-hidden");
+  setTimeout(() => s.remove(), 520);
+}
+
 (async function boot() {
+  const bootStart = Date.now();
   applyTheme();
   syncTopbarHeight();
   if (window.ResizeObserver) {
@@ -1234,6 +1312,9 @@ searchModal.addEventListener("click", (e) => {
   } else {
     render();
   }
+  // Keep dynamic orange splash visible for at least 1100ms for smooth branded feel
+  const wait = Math.max(0, 1100 - (Date.now() - bootStart));
+  setTimeout(hideSplash, wait);
   setInterval(async () => {
     await loadCatalog();
     if (state.view === "discover") renderDiscover();

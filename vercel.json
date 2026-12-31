@@ -6,7 +6,9 @@
     { "src": "styles.css", "use": "@vercel/static" },
     { "src": "app.js", "use": "@vercel/static" },
     { "src": "manifest.json", "use": "@vercel/static" },
-    { "src": "sw.js", "use": "@vercel/static" }
+    { "src": "sw.js", "use": "@vercel/static" },
+    { "src": "icons/**", "use": "@vercel/static" },
+    { "src": "download/**", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/api/(.*)", "dest": "/api/index.js" },
@@ -21,6 +23,20 @@
       "src": "/sw.js",
       "headers": { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache" },
       "dest": "/sw.js"
+    },
+    {
+      "src": "/download/ArthaLens\\.apk",
+      "headers": {
+        "Content-Type": "application/vnd.android.package-archive",
+        "Content-Disposition": "attachment; filename=\"ArthaLens.apk\"",
+        "Cache-Control": "no-cache"
+      },
+      "dest": "/download/ArthaLens.apk"
+    },
+    {
+      "src": "/icons/(.*)\\.png$",
+      "headers": { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" },
+      "dest": "/icons/$1.png"
     },
     {
       "src": "/(.*)\\.(css|js)$",
