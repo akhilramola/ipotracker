@@ -55,6 +55,27 @@ const cache = {
 
 const PIPELINE_DATA = require("../data/upcoming_pipeline.json");
 const ENRICH_DATA = require("../data/rhp_enrichment.json");
+const DOMAIN_DATA = require("../data/company_domains.json");
+
+function getLogoMeta(symbol, name = "") {
+  const sym = String(symbol || "").toUpperCase();
+  const entry = DOMAIN_DATA[sym];
+  if (entry && entry.domain) {
+    return {
+      logoDomain: entry.domain,
+      logoUrl: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(entry.domain)}&sz=128`,
+      brandColor: entry.brand || "#c2410c",
+    };
+  }
+  const palette = ["#c2410c", "#0f766e", "#2563eb", "#15803d", "#7c3aed", "#b45309", "#be123c", "#0369a1"];
+  let hash = 0;
+  for (let i = 0; i < (sym || name).length; i++) hash = (hash * 31 + (sym || name).charCodeAt(i)) >>> 0;
+  return {
+    logoDomain: "",
+    logoUrl: "",
+    brandColor: palette[hash % palette.length],
+  };
+}
 
 function readJsonSafe(filePath, fallback) {
   if (filePath === PIPELINE_PATH) return PIPELINE_DATA;
@@ -102,12 +123,14 @@ function normalizeCurrentIpo(raw, enrichMap) {
     en.issueSizeCr ??
     (offeredShares > 0 && band.max ? Number(((offeredShares * band.max) / 1e7).toFixed(2)) : null);
 
+  const logo = getLogoMeta(sym, raw.companyName || sym);
   return {
     symbol: sym,
     name: raw.companyName || sym,
     board: isSme ? "SME" : "Mainboard",
     status: "Open",
     source: "NSE Live",
+    ...logo,
     sector: en.sector || (isSme ? "SME Public Issue" : "Mainboard Public Issue"),
     openDate: raw.issueStartDate || "",
     closeDate: raw.issueEndDate || "",
@@ -145,6 +168,7 @@ function normalizePastIpo(raw, enrichMap = {}) {
   const isAwaitingListing = Number.isFinite(listingParsed) && listingParsed > todayMs;
   const finalSub = en?.finalSubscription?.total ?? 0;
 
+  const logo = getLogoMeta(sym, raw.company || en?.companyName || sym);
   return {
     symbol: sym,
     name: raw.company || en?.companyName || sym,
@@ -152,6 +176,7 @@ function normalizePastIpo(raw, enrichMap = {}) {
     status: isAwaitingListing ? "Closed" : "Closed",
     stageLabel: isAwaitingListing ? "Allotment / Listing Soon" : "Listed",
     source: "NSE Live Archive",
+    ...logo,
     sector: en?.sector || raw.securityType || "Equity Issue",
     openDate: raw.ipoStartDate || en?.openDate || "",
     closeDate: raw.ipoEndDate || en?.closeDate || "",
@@ -224,6 +249,7 @@ async function fetchIpoDetail(symbol) {
   if (pipeMatch) {
     return {
       ...pipeMatch,
+      ...getLogoMeta(pipeMatch.symbol, pipeMatch.name),
       isPipeline: true,
       liveUpdatedAt: "DRHP Pipeline Record",
       issueInfo: {},
@@ -253,6 +279,7 @@ async function fetchIpoDetail(symbol) {
         status: "Closed",
         stageLabel: "Allotment / Listing Soon",
         source: "NSE Live Detail",
+        ...getLogoMeta(sym, nseDetail?.companyName || en?.companyName || sym),
         priceRange: en?.priceMin && en?.priceMax ? `₹${en.priceMin}–₹${en.priceMax}` : "See RHP",
         priceMin: en?.priceMin ?? null,
         priceMax: en?.priceMax ?? null,
@@ -498,6 +525,7 @@ async function handleApiRequest(req, res) {
           board: p.board || "Mainboard",
           status: "Upcoming",
           source: "SEBI DRHP Pipeline",
+          ...getLogoMeta(p.symbol, p.name),
           sector: p.sector || "Upcoming Public Issue",
           stage: p.stage,
           dateRange: p.expectedWindow || "Dates TBA",

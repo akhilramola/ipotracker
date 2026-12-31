@@ -409,5 +409,105 @@
       "Post-listing trading volume & bid-ask spreads on NSE Emerge",
       "Promoter shareholding trend post lock-in"
     ]
+  },
+  "CARLINDIA": {
+    "companyName": "Carlsberg India Limited",
+    "openDate": "2026-12-17",
+    "closeDate": "2026-12-21",
+    "dateRange": "17 Dec – 21 Dec 2026",
+    "finalSubscription": { "total": 64.76, "qib": 178.00, "niiBig": 53.71, "niiSmall": 32.31, "retail": 7.85, "asOf": "Final Close · 21 Dec 2026" },
+    "sector": "Beverages & Brewing (FMCG)",
+    "incorporated": "2006",
+    "ageYears": 20,
+    "hq": "Gurugram, Haryana",
+    "issueSizeCr": 3672.80,
+    "freshCr": 0,
+    "ofsCr": 3672.80,
+    "priceMin": 404,
+    "priceMax": 425,
+    "lotSize": 35,
+    "faceValue": 1,
+    "marketCapCr": 24485,
+    "postIssuePE": 45.80,
+    "epsLatest": 9.28,
+    "epsNote": "FY26 PAT ₹534.51 Cr → ~45.8x P/E at upper band ₹425 (₹24,485 Cr implied market cap).",
+    "allotmentDate": "22 Dec 2026",
+    "refundDate": "23 Dec 2026",
+    "listingDate": "24 Dec 2026",
+    "registrarUrl": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+    "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
+    "businessSummary": "Carlsberg India Limited is a leading Indian brewer and subsidiary of Carlsberg A/S (via South Asian Breweries Pte. Ltd.), marketing flagship brands including Carlsberg and Tuborg across pan-India breweries and distribution channels.",
+    "businessModel": {
+      "revenueSources": ["Strong & Mild Beer Portfolio (Tuborg & Carlsberg)", "Pan-India Retail & On-Trade Brewing Distribution"],
+      "geography": "Multi-state Indian beverage market regulated state-by-state",
+      "concentration": "State excise policies & distributor corporations control pricing and access in several states",
+      "supplierDependency": "Malted barley, glass bottles, aluminum cans, and packaging input costs"
+    },
+    "clients": {
+      "note": "Distributes via state beverage corporations, licensed wholesalers, retail outlets, and hospitality channels across India.",
+      "named": ["State Beverage Corporations", "Licensed Wholesale Distributors", "Hospitality & Retail Chains"]
+    },
+    "balanceSheet": {
+      "debtToEquity": "Virtually debt-free",
+      "borrowingsCr": "Negligible long-term debt",
+      "netWorthCr": "Verify exact line item in RHP",
+      "workingCapitalNote": "Strong cash-generative FMCG brewing operations with state-excise working capital cycles.",
+      "insight": "Net debt-free balance sheet; note that because the IPO is 100% OFS, ₹0 proceeds enter the company."
+    },
+    "ratios": {
+      "roeFY26": "23.76%",
+      "roeLatest": "23.76% (FY26)",
+      "roceFY26": "32.10%",
+      "roceLatest": "32.10% (FY26)",
+      "ronw": "23.76% (FY26)"
+    },
+    "promoter": {
+      "names": "South Asian Breweries Pte. Ltd. & Carlsberg A/S",
+      "preHolding": "100.00%",
+      "postHolding": "85.00%",
+      "pledgeNote": "Verify exact share pledge & royalty/brand license agreements inside official RHP.",
+      "governanceNote": "Global parent retains 85% majority stake after selling 15% equity via OFS."
+    },
+    "objects": [
+      { "label": "100% Offer for Sale (South Asian Breweries Pte. Ltd.)", "amountCr": 3672.80, "note": "8.64 Cr equity shares sold; company receives ₹0 fresh proceeds" }
+    ],
+    "peers": [
+      { "name": "Carlsberg India (Upper Band)*", "isSelf": true, "pe": "45.8x", "note": "Mcap ~₹24,485 Cr · FY26 ROCE 32.1%" },
+      { "name": "United Breweries Ltd", "isSelf": false, "pe": "Check RHP", "note": "India's largest listed brewer peer" }
+    ],
+    "earningsQuality": {
+      "cashFlowFlag": "Verify full FY24–FY26 operating cash flow schedule in official RHP PDF.",
+      "marginTrend": "EBITDA expanded from ₹501.9 Cr (FY24) to ₹813.3 Cr (FY26); PAT grew ~29% CAGR (₹321.03 Cr → ₹534.51 Cr).",
+      "exceptionalNote": "Always separate gross revenue (incl. state excise duty, ₹8,708.79 Cr) from net revenue (₹3,891.96 Cr) when comparing margins."
+    },
+    "financials": [
+      { "period": "FY24", "revenue": 2961.90, "ebitda": 501.90, "pat": 321.03, "margin": "10.84%", "eps": "—" },
+      { "period": "FY25", "revenue": 3438.30, "ebitda": null, "pat": 437.94, "margin": "12.74%", "eps": "—" },
+      { "period": "FY26", "revenue": 3892.00, "ebitda": 813.30, "pat": 534.51, "margin": "13.73%", "eps": "₹9.28" }
+    ],
+    "financialNote": "Net Revenue (after excise duty) & restated PAT (₹ Cr). Gross FY26 revenue incl. excise duty stood at ₹8,708.79 Cr.",
+    "strengths": [
+      { "title": "Strong Return Ratios & Margin Expansion", "detail": "ROCE expanded from 25.05% (FY24) to 32.10% (FY26); ROE rose from 19.12% to 23.76%." },
+      { "title": "Virtually Debt-Free Balance Sheet", "detail": "Consistent profit compounding (₹321.03 Cr → ₹534.51 Cr, ~29% CAGR) with negligible debt." },
+      { "title": "Strong Institutional Demand (QIB 178x)", "detail": "Overall IPO closed 64.76x subscribed, led by 178.00x QIB and 46.58x NII demand." },
+      { "title": "Global Brand Backing (85% Post-Issue)", "detail": "Parent Carlsberg A/S retains 85% control post-IPO via South Asian Breweries Pte. Ltd." }
+    ],
+    "risks": [
+      { "title": "100% Offer for Sale (₹0 to Company)", "detail": "All ₹3,672.80 Cr goes to selling promoter South Asian Breweries Pte. Ltd." },
+      { "title": "State-by-State Excise & Advertising Bans", "detail": "Heavy excise taxation, price caps, and distribution policy shifts in Indian states directly impact volumes." },
+      { "title": "Input Cost Cyclicality", "detail": "Aluminum can, glass bottle, and malted barley price swings affect gross margins." }
+    ],
+    "swot": {
+      "strengths": ["32.1% FY26 ROCE & ~29% PAT CAGR", "Virtually debt-free balance sheet", "Strong Tuborg & Carlsberg brand equity", "178x QIB subscription at listing"],
+      "weaknesses": ["100% OFS — zero fresh growth capital", "Heavy state excise share (~55% of gross revenue)", "Single-category alcoholic beverage concentration"],
+      "opportunities": ["Premiumization in Indian beer segment", "Higher urban & hospitality penetration"],
+      "threats": ["State excise duty hikes / policy changes", "Packaging & barley input inflation", "Competition from United Breweries"]
+    },
+    "monitor": [
+      "Net revenue per case & gross margin after excise duty",
+      "State-level excise policy revisions across key markets",
+      "Royalty / brand licensing fee trends with parent Carlsberg A/S",
+      "Glass bottle & aluminum can input cost trends"
+    ]
   }
 }

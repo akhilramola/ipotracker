@@ -1,28 +1,39 @@
 /* =====================================================================
-   ArthaLens — Live IPO Research & 10-Module RHP Analysis (v8)
-   Zero Emojis · Single 24px Outline Icon Family · Strict 4-Style Type
-   Zero GMP · Zero Expected Listing Gains · Zero Apply/Avoid Verdicts
+   ArthaLens — Live IPO Research & Interactive RHP Platform (v9)
+   Real Company Logos · Zero Module Numbering · Dynamic Sticky Scroll-Spy
+   Interactive Charts, Lot & P/E Calculators · FAQ Accordion · Zero GMP
    ===================================================================== */
 
 const ICONS = {
   arrowRight: `<path d="M5 12H19M13 6L19 12L13 18"/>`,
   arrowLeft: `<path d="M19 12H5M11 6L5 12L11 18"/>`,
+  chevronLeft: `<path d="M15 6L9 12L15 18"/>`,
+  chevronRight: `<path d="M9 6L15 12L9 18"/>`,
   external: `<path d="M14 5H19V10M19 5L10 14M19 14V19H5V5H10"/>`,
   search: `<circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/>`,
   file: `<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>`,
   upload: `<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>`,
   chevron: `<path d="M6 9l6 6 6-6"/>`,
-  check: `<path d="M5 12.5l4.5 4.5L19 7"/>`,
+  share: `<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>`,
+  trending: `<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>`,
+  shield: `<path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/>`,
+  layers: `<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>`,
+  scale: `<path d="M12 3v18M5 8h14M6 8l-3 7h6l-3-7zM18 8l-3 7h6l-3-7z"/>`,
+  users: `<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.5.4 5 2 5 5"/>`,
   alert: `<path d="M12 9v4M12 17h.01M10.3 3.9L2.2 18a2 2 0 001.7 3h16.2a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>`,
+  pie: `<path d="M21 12A9 9 0 1112 3v9z"/><path d="M15 3.6A9 9 0 0120.4 9H15z"/>`,
+  barChart: `<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>`,
+  activity: `<path d="M3 12h4l3-8 4 16 3-8h4"/>`,
+  checkCircle: `<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>`,
 };
 
 const icon = (name, inline = true) =>
   `<svg class="${inline ? "icon-inline" : "icon"}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
 const state = {
-  view: "discover", // discover | detail | compare | reader | compliance
+  view: "discover",
   selectedSymbol: "OSWALCABLE",
-  theme: localStorage.getItem("arthalens-theme-v8") || "light",
+  theme: localStorage.getItem("arthalens-theme-v9") || "light",
   statusFilter: "All",
   boardFilter: "All",
   searchQuery: "",
@@ -32,7 +43,7 @@ const state = {
   lastSynced: null,
   activeDetail: null,
   detailLoading: false,
-  compareSymbols: ["OSWALCABLE", "SFIL", "TRANSLINE"],
+  compareSymbols: ["OSWALCABLE", "CARLINDIA", "SFIL"],
   compareData: [],
   readerSelectedSym: "OSWALCABLE",
   readerDetail: null,
@@ -44,7 +55,16 @@ const state = {
   aiError: null,
 };
 
+const ENRICHED_CHOICES = [
+  { symbol: "OSWALCABLE", name: "Oswal Cables Limited", meta: "Closed · 5.89x · List 4 Jan" },
+  { symbol: "CARLINDIA", name: "Carlsberg India Limited", meta: "Listed · 64.76x · List 24 Dec" },
+  { symbol: "SFIL", name: "Shriram Food Industry Limited", meta: "Closed · 12.51x · List 4 Jan" },
+  { symbol: "TRANSLINE", name: "Transline Technologies Limited", meta: "Closed · 12.20x · List 4 Jan" },
+  { symbol: "CONCEPTIA", name: "Conceptia Technologies Limited", meta: "SME · 965.23x · List 4 Jan" },
+];
+
 const root = document.getElementById("appRoot");
+let scrollSpyCleanup = null;
 
 const esc = (s) =>
   String(s ?? "")
@@ -58,16 +78,51 @@ const fmtNum = (n) => (n != null && Number.isFinite(Number(n)) ? Number(n).toLoc
 const fmtRs = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 const cagr = (a, b, y = 2) => (a > 0 && b > 0 ? `${((Math.pow(b / a, 1 / y) - 1) * 100).toFixed(1)}%` : "—");
 
+function initialsOf(name = "") {
+  const words = String(name).replace(/Limited|Ltd\.?|Technologies|Industries|India/gi, "").trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return String(words[0] || name || "IP").slice(0, 2).toUpperCase();
+}
+
+function companyLogo(ipo, sizeClass = "") {
+  const sym = ipo?.symbol || "";
+  const name = ipo?.name || sym;
+  const url = ipo?.logoUrl || "";
+  const bg = ipo?.brandColor || "#ea580c";
+  const ini = esc(initialsOf(name));
+  if (!url) {
+    return `<span class="co-logo ${sizeClass} is-fallback" aria-hidden="true"><span class="co-logo-fallback" style="background:${esc(bg)}">${ini}</span></span>`;
+  }
+  return `<span class="co-logo ${sizeClass}" aria-hidden="true"><img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.naturalWidth<=16){this.parentElement.classList.add('is-fallback');}" onerror="this.parentElement.classList.add('is-fallback');" /><span class="co-logo-fallback" style="background:${esc(bg)}">${ini}</span></span>`;
+}
+
 function statusChip(item) {
   if (item.status === "Open") return `<span class="chip chip-active">Open</span>`;
   if (item.status === "Upcoming") return `<span class="chip chip-warn">Upcoming</span>`;
-  if (item.stageLabel === "Allotment / Listing Soon") return `<span class="chip chip-accent">Allotment</span>`;
-  return `<span class="chip">Closed</span>`;
+  if (item.stageLabel === "Allotment / Listing Soon") return `<span class="chip chip-accent">Allotment Soon</span>`;
+  return `<span class="chip">Listed</span>`;
+}
+
+function showToast(msg) {
+  const host = document.getElementById("toastRoot");
+  if (!host) return;
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  host.appendChild(el);
+  setTimeout(() => { el.remove(); }, 2400);
 }
 
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", state.theme);
-  localStorage.setItem("arthalens-theme-v8", state.theme);
+  localStorage.setItem("arthalens-theme-v9", state.theme);
+}
+
+function syncTopbarHeight() {
+  const tb = document.getElementById("topbarShell");
+  if (!tb) return;
+  const h = Math.ceil(tb.getBoundingClientRect().height);
+  document.documentElement.style.setProperty("--topbar-h", `${h}px`);
 }
 
 function updateFooterStatus() {
@@ -76,11 +131,11 @@ function updateFooterStatus() {
   if (!txt) return;
   if (state.nseStatus === "live") {
     const t = state.lastSynced ? new Date(state.lastSynced).toLocaleTimeString("en-IN") : "now";
-    txt.textContent = `NSE live connected · Open ${state.counts.open} · Upcoming ${state.counts.upcoming} · Past ${state.counts.pastTotal.toLocaleString("en-IN")} · Synced ${t}`;
-    if (dot) dot.style.background = "var(--positive)";
+    txt.textContent = `NSE live connected · Open ${state.counts.open} · Upcoming ${state.counts.upcoming} · Archive ${state.counts.pastTotal.toLocaleString("en-IN")} · Synced ${t}`;
+    if (dot) dot.className = "status-dot pulse";
   } else {
     txt.textContent = "Checking NSE live feed...";
-    if (dot) dot.style.background = "var(--warning)";
+    if (dot) dot.className = "status-dot orange";
   }
 }
 
@@ -127,20 +182,20 @@ async function loadCompareData() {
 }
 
 /* =====================================================================
-   Clean Monochrome / Single-Accent SVG Bar Chart (No Gradients)
+   Interactive SVG Financial Chart with Hover/Tap Tooltips
    ===================================================================== */
 function buildFinancialChart(rows) {
   if (!rows || !rows.length) return "";
-  const maxVal = Math.max(...rows.map((r) => Math.max(r.revenue || 0, Math.abs(r.pat || 0))), 1) * 1.16;
-  const w = 520, h = 216, padL = 48, padR = 16, padT = 16, padB = 32;
+  const maxVal = Math.max(...rows.map((r) => Math.max(r.revenue || 0, Math.abs(r.pat || 0))), 1) * 1.18;
+  const w = 540, h = 232, padL = 54, padR = 16, padT = 18, padB = 34;
   const plotW = w - padL - padR, plotH = h - padT - padB;
-  const groupW = plotW / rows.length, barW = 24, gap = 8;
+  const groupW = plotW / rows.length, barW = 28, gap = 8;
 
   const grid = [0, 0.5, 1]
     .map((f) => {
       const y = padT + plotH * (1 - f);
-      return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12"/>
-              <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity="0.55">${Math.round(maxVal * f)}</text>`;
+      return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.10" stroke-dasharray="${f === 0 ? "0" : "4 4"}"/>
+              <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity="0.58">${Math.round(maxVal * f)}</text>`;
     })
     .join("");
 
@@ -150,31 +205,62 @@ function buildFinancialChart(rows) {
       const sx = cx - (barW * 2 + gap) / 2;
       const rH = Math.max(4, ((r.revenue || 0) / maxVal) * plotH);
       const pH = Math.max(4, (Math.max(0, r.pat || 0) / maxVal) * plotH);
+      const payload = esc(JSON.stringify({ period: r.period, revenue: r.revenue, pat: r.pat, ebitda: r.ebitda, margin: r.margin }));
       return `
-        <rect x="${sx}" y="${padT + plotH - rH}" width="${barW}" height="${rH}" rx="4" fill="var(--accent)"><title>${esc(r.period)} Revenue: ₹${r.revenue} Cr</title></rect>
-        <rect x="${sx + barW + gap}" y="${padT + plotH - pH}" width="${barW}" height="${pH}" rx="4" fill="${(r.pat || 0) < 0 ? "var(--negative)" : "var(--positive)"}"><title>${esc(r.period)} PAT: ₹${r.pat} Cr</title></rect>
-        <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity="0.72">${esc(r.period)}</text>
-      `;
+        <g class="chart-group" data-chart-info="${payload}">
+          <rect class="chart-bar" x="${sx}" y="${padT + plotH - rH}" width="${barW}" height="${rH}" rx="5" fill="var(--accent)"/>
+          <rect class="chart-bar" x="${sx + barW + gap}" y="${padT + plotH - pH}" width="${barW}" height="${pH}" rx="5" fill="${(r.pat || 0) < 0 ? "var(--negative)" : "var(--positive)"}"/>
+          <text x="${cx}" y="${h - 10}" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor" fill-opacity="0.72">${esc(r.period)}</text>
+        </g>`;
     })
     .join("");
 
   return `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Revenue and PAT chart in Rs Crores">${grid}${bars}</svg>
-    <div style="display:flex;gap:16px;margin-top:8px">
-      <span class="t-caption"><span style="display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:2px;margin-right:6px"></span>Revenue (₹ Cr)</span>
-      <span class="t-caption"><span style="display:inline-block;width:8px;height:8px;background:var(--positive);border-radius:2px;margin-right:6px"></span>PAT (₹ Cr)</span>
+    <div class="chart-wrap">
+      <div class="chart-tip" id="finChartTip"></div>
+      <svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Revenue and PAT chart in Rs Crores">${grid}${bars}</svg>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap">
+        <div style="display:flex;gap:16px">
+          <span class="t-caption"><span style="display:inline-block;width:9px;height:9px;background:var(--accent);border-radius:3px;margin-right:6px"></span>Revenue (₹ Cr)</span>
+          <span class="t-caption"><span style="display:inline-block;width:9px;height:9px;background:var(--positive);border-radius:3px;margin-right:6px"></span>PAT (₹ Cr)</span>
+        </div>
+        <span class="t-caption">Hover or tap bars for details</span>
+      </div>
     </div>
   `;
 }
 
+function bindChartTooltips() {
+  const tip = document.getElementById("finChartTip");
+  if (!tip) return;
+  root.querySelectorAll("[data-chart-info]").forEach((g) => {
+    const show = () => {
+      try {
+        const d = JSON.parse(g.getAttribute("data-chart-info"));
+        tip.innerHTML = `<div class="strong" style="margin-bottom:4px;color:var(--accent-text)">${esc(d.period)}</div>
+          <div>Revenue: <strong class="num">₹${d.revenue} Cr</strong></div>
+          ${d.ebitda != null ? `<div>EBITDA: <strong class="num">₹${d.ebitda} Cr</strong></div>` : ""}
+          <div>PAT: <strong class="num" style="color:${d.pat < 0 ? "var(--negative)" : "var(--positive)"}">₹${d.pat} Cr</strong></div>
+          <div>Margin: <strong class="num">${esc(d.margin)}</strong></div>`;
+        tip.classList.add("visible");
+      } catch {}
+    };
+    g.addEventListener("mouseenter", show);
+    g.addEventListener("click", show);
+    g.addEventListener("mouseleave", () => tip.classList.remove("visible"));
+  });
+}
+
 /* =====================================================================
-   View 1: Discover (Strict Visual Hierarchy — 1 Headline, 1 Primary CTA)
+   View 1: Discover (Vibrant Orange & White + Logos + Interactive KPIs)
    ===================================================================== */
 function renderDiscover() {
+  if (scrollSpyCleanup) { scrollSpyCleanup(); scrollSpyCleanup = null; }
   const openItems = state.catalog.filter((x) => x.status === "Open");
-  const recentItems = state.catalog.filter((x) => x.status === "Closed" && x.hasEnrichment);
-  const deckItems = openItems.length ? openItems.slice(0, 4) : recentItems.slice(0, 4);
-  const deckTitle = openItems.length ? "Open for bidding" : "Closed · Awaiting listing";
+  const recentEnriched = state.catalog.filter((x) => x.status === "Closed" && x.hasEnrichment);
+  const deckItems = openItems.length ? openItems.slice(0, 4) : recentEnriched.slice(0, 4);
+  const awaitingCount = state.catalog.filter((x) => x.stageLabel === "Allotment / Listing Soon").length || 4;
+  const deckTitle = openItems.length ? "Open for bidding" : "Recently closed · Analyzed";
 
   const rowsHtml = state.catalog
     .map((ipo) => {
@@ -182,66 +268,56 @@ function renderDiscover() {
         ipo.subscriptionTotal > 0
           ? `<span class="num strong ${ipo.subscriptionTotal >= 10 ? "c-pos" : ""}">${ipo.subscriptionTotal.toFixed(2)}x</span><div class="t-caption">${ipo.status === "Open" ? "Live" : "Final"}</div>`
           : ipo.status === "Upcoming"
-          ? `<span class="t-caption">${esc(ipo.stage || "DRHP")}</span>`
-          : `<span class="t-caption">—</span>`;
+          ? `<span class="t-caption">${esc(ipo.stage || "DRHP Filed")}</span>`
+          : `<span class="t-caption">Closed</span>`;
 
       return `
         <tr data-open-sym="${esc(ipo.symbol)}">
           <td>
-            <div class="row-title">${esc(ipo.name)}</div>
-            <div class="row-meta">
-              <span class="t-caption num">${esc(ipo.symbol)}</span>
-              <span class="chip">${esc(ipo.board)}</span>
-              ${ipo.hasEnrichment ? `<span class="chip chip-accent">10-module</span>` : ""}
+            <div class="company-cell">
+              ${companyLogo(ipo)}
+              <div>
+                <div class="row-title">${esc(ipo.name)}</div>
+                <div class="row-meta">
+                  <span class="t-caption num">${esc(ipo.symbol)}</span>
+                  <span class="chip">${esc(ipo.board)}</span>
+                  ${ipo.hasEnrichment ? `<span class="chip chip-accent">Full RHP</span>` : ""}
+                </div>
+              </div>
             </div>
           </td>
           <td>
             ${statusChip(ipo)}
             <div class="t-caption num" style="margin-top:4px">${esc(ipo.dateRange)}</div>
           </td>
-          <td class="num">${esc(ipo.listingDate || "TBA")}</td>
+          <td class="num strong">${esc(ipo.listingDate || "TBA")}</td>
           <td class="num">${esc(ipo.priceRange)}</td>
           <td class="num">${ipo.issueSizeCr ? fmtCr(ipo.issueSizeCr) : esc(ipo.issueSizeNote || "—")}</td>
           <td>${subText}</td>
           <td style="text-align:right">
-            <span class="c-accent strong">${icon("arrowRight")}</span>
+            <span class="btn-outline btn-compact" style="min-height:32px;padding:0 10px">View ${icon("arrowRight")}</span>
           </td>
-        </tr>
-      `;
+        </tr>`;
     })
     .join("");
 
   root.innerHTML = `
-    <section class="surface-card">
+    <section class="surface-card hero-card">
       <div class="hero-grid">
         <div class="hero-copy">
-          <span class="t-caption c-accent strong">Live NSE &amp; SEBI Filings · Zero GMP</span>
-          <h1 class="t-title">Read the RHP facts, not grey-market noise.</h1>
-          <p class="t-body muted">Real-time subscription status, tentative listing dates, and 10-module filing analysis across Mainboard and SME IPOs.</p>
+          <span class="live-pill"><span class="status-dot pulse"></span> Live NSE &amp; SEBI Filings · Zero GMP</span>
+          <h1 class="t-title">Smart IPO research built on real RHP facts.</h1>
+          <p class="t-body muted">Explore verified subscription numbers, tentative listing dates, company financials, peer multiples, and risks across Mainboard and SME IPOs — cleanly organized with zero grey-market noise.</p>
           <div class="hero-actions">
-            <a class="btn-solid" href="#ipoDirectory">Browse IPOs ${icon("arrowRight")}</a>
-            <button class="btn-outline" data-nav="reader">${icon("file")} Open RHP Analysis</button>
-          </div>
-          <div class="hero-metrics">
-            <div class="metric-cell">
-              <span class="t-headline num ${state.counts.open > 0 ? "c-pos" : ""}">${state.counts.open}</span>
-              <span class="t-caption">Open today</span>
-            </div>
-            <div class="metric-cell">
-              <span class="t-headline num">${state.counts.upcoming}</span>
-              <span class="t-caption">Upcoming DRHP</span>
-            </div>
-            <div class="metric-cell">
-              <span class="t-headline num">${state.counts.pastTotal.toLocaleString("en-IN")}</span>
-              <span class="t-caption">Listed archive</span>
-            </div>
+            <a class="btn-solid" href="#ipoDirectory">Explore IPO Directory ${icon("arrowRight")}</a>
+            <button class="btn-outline" data-nav="reader">${icon("file")} Instant RHP Reader</button>
           </div>
         </div>
 
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center">
             <h2 class="t-headline">${deckTitle}</h2>
-            <span class="t-caption">${openItems.length ? "Live" : "Final Sub."}</span>
+            <span class="chip chip-accent">${openItems.length ? "Live Bids" : "Final Sub."}</span>
           </div>
           <div class="snapshot-list">
             ${
@@ -250,29 +326,55 @@ function renderDiscover() {
                     .map(
                       (ipo) => `
                   <button class="snapshot-row" data-open-sym="${esc(ipo.symbol)}">
-                    <div class="snapshot-left">
-                      <span class="t-body strong">${esc(ipo.name)}</span>
-                      <span class="t-caption num">${esc(ipo.board)} · ${esc(ipo.priceRange)} · List ${esc(ipo.listingDate || "TBA")}</span>
+                    <div class="snapshot-lead">
+                      ${companyLogo(ipo)}
+                      <div class="snapshot-left">
+                        <span class="t-body strong">${esc(ipo.name)}</span>
+                        <span class="t-caption num">${esc(ipo.board)} · ${esc(ipo.priceRange)} · List ${esc(ipo.listingDate || "TBA")}</span>
+                      </div>
                     </div>
                     <div class="snapshot-right">
-                      <div class="t-headline num ${ipo.subscriptionTotal >= 10 ? "c-pos" : ""}">${ipo.subscriptionTotal > 0 ? ipo.subscriptionTotal.toFixed(2) + "x" : "—"}</div>
+                      <div class="t-headline num ${ipo.subscriptionTotal >= 10 ? "c-pos" : "c-accent"}">${ipo.subscriptionTotal > 0 ? ipo.subscriptionTotal.toFixed(2) + "x" : "—"}</div>
                       <div class="t-caption">${ipo.status === "Open" ? "Live" : "Final"}</div>
                     </div>
                   </button>`
                     )
                     .join("")
-                : `<div class="surface-card"><p class="t-caption">No IPOs open for bidding today. Use Upcoming or Closed below.</p></div>`
+                : `<div class="surface-card"><p class="t-caption">No IPOs open for bidding today. Explore Upcoming or Closed below.</p></div>`
             }
           </div>
         </div>
       </div>
     </section>
 
+    <section class="kpi-strip" aria-label="Quick IPO Status Counters">
+      <button class="kpi-card ${state.counts.open > 0 ? "is-accent" : ""}" data-kpi-status="Open">
+        <span class="t-caption">Open Today</span>
+        <span class="kpi-num num ${state.counts.open > 0 ? "c-pos" : ""}">${state.counts.open}</span>
+        <span class="t-caption">Live NSE bidding</span>
+      </button>
+      <button class="kpi-card" data-kpi-status="Upcoming">
+        <span class="t-caption">Upcoming DRHP</span>
+        <span class="kpi-num num c-accent">${state.counts.upcoming}</span>
+        <span class="t-caption">SEBI filing pipeline</span>
+      </button>
+      <button class="kpi-card" data-kpi-status="Closed">
+        <span class="t-caption">Allotment / Listing Soon</span>
+        <span class="kpi-num num">${awaitingCount}</span>
+        <span class="t-caption">Listing window 4 Jan</span>
+      </button>
+      <button class="kpi-card" data-kpi-status="Closed">
+        <span class="t-caption">Listed Archive</span>
+        <span class="kpi-num num">${state.counts.pastTotal.toLocaleString("en-IN")}</span>
+        <span class="t-caption">Searchable NSE history</span>
+      </button>
+    </section>
+
     <section class="section-block" id="ipoDirectory">
       <div class="section-header">
         <div>
           <h2 class="t-headline">IPO Directory</h2>
-          <p class="t-caption">Showing ${state.catalog.length} records · Sorted by live status and listing window</p>
+          <p class="t-caption">Showing ${state.catalog.length} records · Click any company for interactive RHP analysis</p>
         </div>
       </div>
 
@@ -307,18 +409,18 @@ function renderDiscover() {
           <thead>
             <tr>
               <th>Company</th>
-              <th>Status</th>
+              <th>Status &amp; Dates</th>
               <th>Listing Date</th>
               <th>Price Band</th>
               <th>Issue Size</th>
               <th>Subscription</th>
-              <th style="text-align:right">Open</th>
+              <th style="text-align:right">Analysis</th>
             </tr>
           </thead>
           <tbody>
             ${
               rowsHtml ||
-              `<tr><td colspan="7" style="text-align:center;padding:32px" class="muted">${
+              `<tr><td colspan="7" style="text-align:center;padding:36px" class="muted">${
                 state.statusFilter === "Open"
                   ? "No IPOs are open for bidding on NSE today. Switch to Upcoming or Closed to review filings."
                   : "No matching IPOs found."
@@ -328,13 +430,37 @@ function renderDiscover() {
         </table>
       </div>
     </section>
+
+    <section class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="t-headline">Frequently Asked Questions</h2>
+          <p class="t-caption">How ArthaLens keeps IPO research factual, transparent, and compliant</p>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="disclosure">
+          <summary><span>Why does ArthaLens exclude GMP and expected listing gains?</span>${icon("chevron")}</summary>
+          <div class="disc-body t-caption">SEBI barred regulated entities from linking or publishing unofficial Grey Market Premium (GMP) figures. Publishing predicted listing gains or buy/avoid verdicts also risks unregistered advisory classification. ArthaLens surfaces verified RHP financials, official subscription, and neutral math calculators instead.</div>
+        </details>
+        <details class="disclosure">
+          <summary><span>What is the difference between Fresh Issue and Offer for Sale (OFS)?</span>${icon("chevron")}</summary>
+          <div class="disc-body t-caption">A Fresh Issue brings new capital directly into the company for expansion, debt repayment, or working capital. An Offer for Sale (OFS) lets existing shareholders or promoters sell their shares — the company receives ₹0 net proceeds from the OFS portion.</div>
+        </details>
+        <details class="disclosure">
+          <summary><span>How are approximate retail allotment odds calculated?</span>${icon("chevron")}</summary>
+          <div class="disc-body t-caption">For oversubscribed Mainboard IPOs, SEBI lottery rules allot 1 minimum lot per selected retail PAN. Approximate single-lot probability is roughly <code>1 ÷ Retail Subscription Multiple</code> (for example, 5.0x retail subscription ≈ ~20% chance per PAN).</div>
+        </details>
+      </div>
+    </section>
   `;
 
-  root.querySelectorAll("[data-status]").forEach((btn) =>
+  root.querySelectorAll("[data-status], [data-kpi-status]").forEach((btn) =>
     btn.addEventListener("click", async () => {
-      state.statusFilter = btn.dataset.status;
+      state.statusFilter = btn.dataset.status || btn.dataset.kpiStatus;
       await loadCatalog();
       renderDiscover();
+      if (btn.dataset.kpiStatus) document.getElementById("ipoDirectory")?.scrollIntoView({ behavior: "smooth" });
     })
   );
   root.querySelectorAll("[data-board]").forEach((btn) =>
@@ -359,9 +485,72 @@ function renderDiscover() {
 }
 
 /* =====================================================================
-   View 2: 10-Module IPO Analysis Detail
+   View 2: Enriched IPO Detail (NO 01..10 Numbering + Scroll-Spy Rail!)
    ===================================================================== */
+function setupModuleRailControls() {
+  if (scrollSpyCleanup) { scrollSpyCleanup(); scrollSpyCleanup = null; }
+  const rail = document.getElementById("moduleRail");
+  const prevBtn = document.getElementById("railPrevBtn");
+  const nextBtn = document.getElementById("railNextBtn");
+  if (!rail) return;
+
+  const updateArrows = () => {
+    if (!prevBtn || !nextBtn) return;
+    prevBtn.disabled = rail.scrollLeft <= 2;
+    nextBtn.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+  };
+
+  prevBtn?.addEventListener("click", () => rail.scrollBy({ left: -240, behavior: "smooth" }));
+  nextBtn?.addEventListener("click", () => rail.scrollBy({ left: 240, behavior: "smooth" }));
+  rail.addEventListener("scroll", updateArrows, { passive: true });
+  window.addEventListener("resize", updateArrows, { passive: true });
+  setTimeout(updateArrows, 60);
+
+  const links = Array.from(rail.querySelectorAll(".mod-link"));
+  const sections = links.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+
+  const activate = (id) => {
+    links.forEach((l) => {
+      const isMatch = l.getAttribute("href") === `#${id}`;
+      l.classList.toggle("active", isMatch);
+      if (isMatch) {
+        const left = l.offsetLeft - rail.clientWidth / 2 + l.clientWidth / 2;
+        rail.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+      }
+    });
+    updateArrows();
+  };
+
+  links.forEach((l) =>
+    l.addEventListener("click", (e) => {
+      const href = l.getAttribute("href");
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      activate(href.slice(1));
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    })
+  );
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length) activate(visible[0].target.id);
+    },
+    { rootMargin: "-150px 0px -60% 0px", threshold: 0.05 }
+  );
+  sections.forEach((s) => observer.observe(s));
+
+  if (sections[0]) links[0]?.classList.add("active");
+
+  scrollSpyCleanup = () => {
+    observer.disconnect();
+    window.removeEventListener("resize", updateArrows);
+  };
+}
+
 function renderDetail() {
+  if (scrollSpyCleanup) { scrollSpyCleanup(); scrollSpyCleanup = null; }
   if (state.detailLoading || !state.activeDetail) {
     root.innerHTML = `<section class="surface-card"><p class="t-body muted">Loading ${esc(state.selectedSymbol)} filing data...</p></section>`;
     return;
@@ -382,39 +571,59 @@ function renderDetail() {
   const fy26 = finRows.find((f) => f.period === "FY26");
   const revCagr = fy24 && fy26 ? cagr(fy24.revenue, fy26.revenue, 2) : "—";
   const ebitdaCagr = fy24?.ebitda && fy26?.ebitda ? cagr(fy24.ebitda, fy26.ebitda, 2) : "—";
-  const patCagr = fy24 && fy26 ? cagr(fy24.pat, fy26.pat, 2) : "—";
-  const maxRetailLots = lotSize && priceMax && d.board !== "SME" ? Math.floor(200000 / (lotSize * priceMax)) : 1;
+  const maxRetailLots = lotSize && priceMax && d.board !== "SME" ? Math.max(1, Math.floor(200000 / (lotSize * priceMax))) : 1;
   const sNiiMinLots = lotSize && priceMax ? Math.max(2, Math.floor(200000 / (lotSize * priceMax)) + 1) : null;
   const bNiiMinLots = lotSize && priceMax ? Math.floor(1000000 / (lotSize * priceMax)) + 1 : null;
+  const minLotsBase = d.symbol === "CONCEPTIA" ? 2 : 1;
   const cats = (d.categories || []).filter((c) => ["1", "2", "2.1", "2.2", "3", "4"].includes(String(c.srNo)));
   const maxCatTimes = Math.max(...cats.map((c) => c.times || 0), 1);
   const retailCat = (d.categories || []).find((c) => String(c.srNo) === "3");
   const retailTimes = retailCat?.times || 0;
   const allotmentPct = retailTimes > 1 ? Math.min(100, 100 / retailTimes).toFixed(1) : retailTimes > 0 ? "100.0" : null;
 
+  const railTabs = en
+    ? [
+        ["mod-fin", "Financials"],
+        ["mod-bs", "Balance Sheet"],
+        ["mod-biz", "Business"],
+        ["mod-val", "Valuation"],
+        ["mod-gov", "Governance"],
+        ["mod-risk", "Risks"],
+        ["mod-fund", "Fund Use"],
+        ["mod-peers", "Peers"],
+        ["mod-earn", "Earnings"],
+        ["mod-swot", "SWOT"],
+        ["mod-sub", "Subscription"],
+      ]
+    : [["mod-sub", "Subscription & Docs"]];
+
   root.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px">
-      <button class="btn-outline" data-nav="discover">${icon("arrowLeft")} Back to Directory</button>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">
+      <button class="btn-outline btn-compact" data-nav="discover">${icon("arrowLeft")} Back to Directory</button>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
-        ${d.officialRhpUrl ? `<a class="btn-outline" href="${esc(d.officialRhpUrl)}" target="_blank" rel="noopener">${icon("file")} Official RHP ${icon("external")}</a>` : ""}
-        <a class="btn-solid" href="${esc(d.registrarUrl || "https://in.mpms.mufg.com/Initial_Offer/public-issues.html")}" target="_blank" rel="noopener">Allotment Status ${icon("external")}</a>
+        <button class="btn-outline btn-compact" id="shareIpoBtn">${icon("share")} Share</button>
+        ${d.officialRhpUrl ? `<a class="btn-outline btn-compact" href="${esc(d.officialRhpUrl)}" target="_blank" rel="noopener">${icon("file")} Official RHP ${icon("external")}</a>` : ""}
+        <a class="btn-solid btn-compact" href="${esc(d.registrarUrl || "https://in.mpms.mufg.com/Initial_Offer/public-issues.html")}" target="_blank" rel="noopener">Allotment Status ${icon("external")}</a>
       </div>
     </div>
 
-    <section class="surface-card">
+    <section class="surface-card hero-card">
       <div class="detail-head">
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            ${statusChip(d)}
-            <span class="chip">${esc(d.board || "Mainboard")} · ${esc(d.exchange || "NSE & BSE")}</span>
-            <span class="t-caption num">${esc(d.symbol)}</span>
+        <div class="detail-title-row">
+          ${companyLogo(d, "co-logo-lg")}
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+              ${statusChip(d)}
+              <span class="chip">${esc(d.board || "Mainboard")} · ${esc(d.exchange || "NSE & BSE")}</span>
+              <span class="t-caption num strong">${esc(d.symbol)}</span>
+            </div>
+            <h1 class="t-title">${esc(d.name)}</h1>
+            <p class="t-caption">${esc(en?.sector || d.sector || "")} · Listing: <span class="num strong" style="color:var(--text-primary)">${esc(d.listingDate || d.expectedWindow || "TBA")}</span></p>
           </div>
-          <h1 class="t-title">${esc(d.name)}</h1>
-          <p class="t-caption">${esc(en?.sector || d.sector || "")} · Listing: <span class="num strong">${esc(d.listingDate || d.expectedWindow || "TBA")}</span></p>
         </div>
         <div style="text-align:right">
           <div class="t-caption">${d.status === "Open" ? "Live subscription" : "Final subscription"}</div>
-          <div class="t-title num ${d.subscriptionTotal >= 10 ? "c-pos" : ""}">${d.subscriptionTotal > 0 ? d.subscriptionTotal.toFixed(2) + "x" : d.isPipeline ? "DRHP" : "—"}</div>
+          <div class="t-title num ${d.subscriptionTotal >= 10 ? "c-pos" : "c-accent"}">${d.subscriptionTotal > 0 ? d.subscriptionTotal.toFixed(2) + "x" : d.isPipeline ? "DRHP" : "—"}</div>
           <div class="t-caption">${esc(d.liveUpdatedAt || "")}</div>
         </div>
       </div>
@@ -422,38 +631,28 @@ function renderDetail() {
       <div class="detail-kpis">
         <div class="metric-cell"><span class="t-caption">Price band</span><span class="t-headline num">${esc(d.priceRange || "TBA")}</span></div>
         <div class="metric-cell"><span class="t-caption">Issue size</span><span class="t-headline num">${totalCr ? fmtCr(totalCr) : esc(d.issueSizeNote || "See RHP")}</span></div>
-        <div class="metric-cell"><span class="t-caption">Fresh issue</span><span class="t-headline num c-pos">${freshPct != null ? freshPct + "%" : "—"}</span></div>
-        <div class="metric-cell"><span class="t-caption">Min. lot ticket</span><span class="t-headline num">${lotSize && priceMax ? fmtRs(lotSize * priceMax) : "TBA"}</span></div>
+        <div class="metric-cell"><span class="t-caption">Fresh issue share</span><span class="t-headline num ${freshPct > 0 ? "c-pos" : ""}">${freshPct != null ? freshPct + "%" : "—"}</span></div>
+        <div class="metric-cell"><span class="t-caption">Min. lot ticket</span><span class="t-headline num">${lotSize && priceMax ? fmtRs(lotSize * minLotsBase * priceMax) : "TBA"}</span></div>
       </div>
     </section>
+
+    <div class="module-rail-wrap">
+      <div class="module-rail-shell liquid-glass">
+        <button class="rail-arrow" id="railPrevBtn" aria-label="Scroll tabs left">${icon("chevronLeft")}</button>
+        <nav class="module-rail" id="moduleRail" aria-label="IPO Analysis Sections">
+          ${railTabs.map(([id, lbl]) => `<a class="mod-link" href="#${id}">${lbl}</a>`).join("")}
+        </nav>
+        <button class="rail-arrow" id="railNextBtn" aria-label="Scroll tabs right">${icon("chevronRight")}</button>
+      </div>
+    </div>
 
     ${
       en
         ? `
-      <div class="module-rail-wrap">
-        <nav class="module-rail liquid-glass" aria-label="10 Analytical Modules">
-          ${[
-            ["mod-1", "01 Financials"],
-            ["mod-2", "02 Balance Sheet"],
-            ["mod-3", "03 Business"],
-            ["mod-4", "04 Valuation"],
-            ["mod-5", "05 Governance"],
-            ["mod-6", "06 Risks"],
-            ["mod-7", "07 Fund Use"],
-            ["mod-8", "08 Peers"],
-            ["mod-9", "09 Earnings"],
-            ["mod-10", "10 SWOT"],
-            ["mod-sub", "Bids"],
-          ]
-            .map(([id, lbl]) => `<a class="mod-link" href="#${id}">${lbl}</a>`)
-            .join("")}
-        </nav>
-      </div>
-
-      <section class="surface-card mod-card" id="mod-1">
+      <section class="surface-card mod-card" id="mod-fin">
         <div class="mod-header">
-          <div class="mod-title"><span class="t-caption mod-index">01</span><h2 class="t-headline">Financial Performance Analysis</h2></div>
-          <span class="chip">FY24–FY26 Restated</span>
+          <div class="mod-title"><span class="mod-icon-badge">${icon("trending")}</span><h2 class="t-headline">Financial Performance Analysis</h2></div>
+          <span class="chip">Restated Statements</span>
         </div>
         <div class="kv-grid-4">
           <div class="kv-box"><span class="t-caption">Revenue CAGR (2Y)</span><span class="t-headline num c-pos">${revCagr}</span></div>
@@ -467,7 +666,7 @@ function renderDetail() {
             <table class="data-table" style="min-width:0">
               <thead><tr><th>Period</th><th>Revenue</th><th>PAT</th><th>Margin</th></tr></thead>
               <tbody class="num">
-                ${en.financials.map((f) => `<tr><td>${esc(f.period)}</td><td>₹${f.revenue}</td><td class="${f.pat < 0 ? "c-neg" : "c-pos"}">₹${f.pat}</td><td>${esc(f.margin)}</td></tr>`).join("")}
+                ${en.financials.map((f) => `<tr><td class="strong">${esc(f.period)}</td><td>₹${f.revenue}</td><td class="strong ${f.pat < 0 ? "c-neg" : "c-pos"}">₹${f.pat}</td><td>${esc(f.margin)}</td></tr>`).join("")}
               </tbody>
             </table>
           </div>
@@ -476,8 +675,8 @@ function renderDetail() {
       </section>
 
       <div class="two-col">
-        <section class="surface-card mod-card" id="mod-2">
-          <div class="mod-header"><div class="mod-title"><span class="t-caption mod-index">02</span><h2 class="t-headline">Balance Sheet Health</h2></div></div>
+        <section class="surface-card mod-card" id="mod-bs">
+          <div class="mod-header"><div class="mod-title"><span class="mod-icon-badge">${icon("shield")}</span><h2 class="t-headline">Balance Sheet Health</h2></div></div>
           <div class="kv-grid">
             <div class="kv-box"><span class="t-caption">Debt / Equity</span><span class="t-body strong num">${esc(en.balanceSheet?.debtToEquity || "See RHP")}</span></div>
             <div class="kv-box"><span class="t-caption">Borrowings</span><span class="t-body strong num">${esc(en.balanceSheet?.borrowingsCr || "See RHP")}</span></div>
@@ -487,8 +686,8 @@ function renderDetail() {
           <div class="callout"><p class="t-caption">${esc(en.balanceSheet?.insight || "")}</p></div>
         </section>
 
-        <section class="surface-card mod-card" id="mod-3">
-          <div class="mod-header"><div class="mod-title"><span class="t-caption mod-index">03</span><h2 class="t-headline">Business Model Analysis</h2></div><span class="chip">${esc(en.hq)}</span></div>
+        <section class="surface-card mod-card" id="mod-biz">
+          <div class="mod-header"><div class="mod-title"><span class="mod-icon-badge">${icon("layers")}</span><h2 class="t-headline">Business Model Analysis</h2></div><span class="chip">${esc(en.hq)}</span></div>
           <p class="t-body muted">${esc(en.businessSummary)}</p>
           <div class="kv-grid">
             <div class="kv-box"><span class="t-caption">Geography</span><span class="t-caption">${esc(en.businessModel?.geography || "See RHP")}</span></div>
@@ -498,10 +697,10 @@ function renderDetail() {
         </section>
       </div>
 
-      <section class="surface-card mod-card" id="mod-4">
+      <section class="surface-card mod-card" id="mod-val">
         <div class="mod-header">
-          <div class="mod-title"><span class="t-caption mod-index">04</span><h2 class="t-headline">IPO Valuation Analysis</h2></div>
-          <span class="chip">Upper band ₹${priceMax}</span>
+          <div class="mod-title"><span class="mod-icon-badge">${icon("scale")}</span><h2 class="t-headline">IPO Valuation &amp; Lot Calculator</h2></div>
+          <span class="chip chip-accent">Upper band ₹${priceMax}</span>
         </div>
         <div class="kv-grid-4">
           <div class="kv-box"><span class="t-caption">Post-issue P/E</span><span class="t-headline num">${en.postIssuePE ? en.postIssuePE + "x" : "See RHP"}</span></div>
@@ -510,13 +709,47 @@ function renderDetail() {
           <div class="kv-box"><span class="t-caption">Face Value</span><span class="t-headline num">₹${en.faceValue || 10}</span></div>
         </div>
         <p class="t-caption">${esc(en.epsNote || "")}</p>
+
+        <div class="two-col">
+          ${
+            lotSize && priceMax
+              ? `<div class="calc-panel">
+                  <div class="calc-row">
+                    <span class="t-body strong">Interactive Lot Calculator</span>
+                    <span class="chip chip-accent" id="lotTierBadge">${d.board === "SME" ? "SME Retail" : "Retail"}</span>
+                  </div>
+                  <input type="range" class="accent-range" id="lotSlider" min="${minLotsBase}" max="${d.board === "SME" ? 6 : Math.max(maxRetailLots + 6, 20)}" value="${minLotsBase}" />
+                  <div class="kv-grid">
+                    <div class="kv-box"><span class="t-caption">Lots / Shares</span><span class="t-body strong num" id="lotSharesOut">${minLotsBase} lot · ${fmtNum(lotSize * minLotsBase)} sh</span></div>
+                    <div class="kv-box"><span class="t-caption">Capital (@ ₹${priceMax})</span><span class="t-body strong num c-accent" id="lotCapOut">${fmtRs(lotSize * minLotsBase * priceMax)}</span></div>
+                  </div>
+                </div>`
+              : ""
+          }
+          ${
+            en.epsLatest
+              ? `<div class="calc-panel">
+                  <div class="calc-row">
+                    <span class="t-body strong">User-Driven P/E Math</span>
+                    <span class="t-caption num strong" id="peValLabel">${Math.round(en.postIssuePE || 25)}x</span>
+                  </div>
+                  <input type="range" class="accent-range" id="peSlider" min="5" max="80" step="1" value="${Math.min(80, Math.max(5, Math.round(en.postIssuePE || 25)))}" />
+                  <div class="kv-grid">
+                    <div class="kv-box"><span class="t-caption">Hypothetical Value (EPS × P/E)</span><span class="t-body strong num c-accent" id="pePriceOut">₹${(en.epsLatest * Math.min(80, Math.max(5, Math.round(en.postIssuePE || 25)))).toFixed(0)}</span></div>
+                    <div class="kv-box"><span class="t-caption">Pure Arithmetic</span><span class="t-caption">Not a forecast or GMP</span></div>
+                  </div>
+                </div>`
+              : ""
+          }
+        </div>
+
         ${
           lotSize && priceMax
             ? `<div class="table-wrap">
                 <table class="data-table" style="min-width:520px">
                   <thead><tr><th>Tier</th><th>Lots</th><th>Shares</th><th>Lower band</th><th>Upper band</th></tr></thead>
                   <tbody class="num">
-                    <tr><td class="strong">${d.board === "SME" ? "SME Retail Min" : "Retail Min"}</td><td>${d.symbol === "CONCEPTIA" ? 2 : 1}</td><td>${fmtNum(d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize)}</td><td>${fmtRs((d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize) * priceMin)}</td><td class="strong">${fmtRs((d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize) * priceMax)}</td></tr>
+                    <tr><td class="strong">${d.board === "SME" ? "SME Retail Min" : "Retail Min"}</td><td>${minLotsBase}</td><td>${fmtNum(lotSize * minLotsBase)}</td><td>${fmtRs(lotSize * minLotsBase * priceMin)}</td><td class="strong">${fmtRs(lotSize * minLotsBase * priceMax)}</td></tr>
                     ${
                       d.board !== "SME"
                         ? `<tr><td>Retail Max</td><td>${maxRetailLots}</td><td>${fmtNum(maxRetailLots * lotSize)}</td><td>${fmtRs(maxRetailLots * lotSize * priceMin)}</td><td class="strong">${fmtRs(maxRetailLots * lotSize * priceMax)}</td></tr>
@@ -532,8 +765,8 @@ function renderDetail() {
       </section>
 
       <div class="two-col">
-        <section class="surface-card mod-card" id="mod-5">
-          <div class="mod-header"><div class="mod-title"><span class="t-caption mod-index">05</span><h2 class="t-headline">Promoter &amp; Governance</h2></div></div>
+        <section class="surface-card mod-card" id="mod-gov">
+          <div class="mod-header"><div class="mod-title"><span class="mod-icon-badge">${icon("users")}</span><h2 class="t-headline">Promoter &amp; Governance</h2></div></div>
           <div class="kv-grid">
             <div class="kv-box"><span class="t-caption">Pre-issue stake</span><span class="t-headline num">${esc(en.promoter?.preHolding || "See RHP")}</span></div>
             <div class="kv-box"><span class="t-caption">Post-issue stake</span><span class="t-headline num">${esc(en.promoter?.postHolding || "See RHP")}</span></div>
@@ -543,8 +776,8 @@ function renderDetail() {
           <div class="callout"><p class="t-caption">${esc(en.promoter?.pledgeNote || "")}</p></div>
         </section>
 
-        <section class="surface-card mod-card" id="mod-6">
-          <div class="mod-header"><div class="mod-title"><span class="t-caption mod-index">06</span><h2 class="t-headline">Hidden Risk Detection</h2></div><span class="chip chip-neg">${en.risks.length} risks</span></div>
+        <section class="surface-card mod-card" id="mod-risk">
+          <div class="mod-header"><div class="mod-title"><span class="mod-icon-badge">${icon("alert")}</span><h2 class="t-headline">Hidden Risk Detection</h2></div><span class="chip chip-neg">${en.risks.length} disclosed risks</span></div>
           <div class="item-list">
             ${en.risks.map((r) => `<div class="item-row con"><span class="t-body strong">${esc(r.title)}</span><span class="t-caption">${esc(r.detail)}</span></div>`).join("")}
           </div>
@@ -552,8 +785,8 @@ function renderDetail() {
       </div>
 
       <div class="two-col">
-        <section class="surface-card mod-card" id="mod-7">
-          <div class="mod-header"><div class="mod-title"><span class="t-caption mod-index">07</span><h2 class="t-headline">IPO Fund Utilization</h2></div></div>
+        <section class="surface-card mod-card" id="mod-fund">
+          <div class="mod-header"><div class="mod-title"><span class="mod-icon-badge">${icon("pie")}</span><h2 class="t-headline">IPO Fund Utilization</h2></div></div>
           <div class="bar-row">
             <div class="bar-head"><span class="t-caption">Fresh issue vs OFS</span><span class="t-caption num strong">${freshPct ?? 0}% Fresh · ${ofsPct ?? 0}% OFS</span></div>
             <div class="bar-track" style="display:flex">
@@ -566,8 +799,8 @@ function renderDetail() {
             .join("")}
         </section>
 
-        <section class="surface-card mod-card" id="mod-8">
-          <div class="mod-header"><div class="mod-title"><span class="t-caption mod-index">08</span><h2 class="t-headline">Peer Benchmarking</h2></div></div>
+        <section class="surface-card mod-card" id="mod-peers">
+          <div class="mod-header"><div class="mod-title"><span class="mod-icon-badge">${icon("barChart")}</span><h2 class="t-headline">Peer Benchmarking</h2></div></div>
           <div class="table-wrap">
             <table class="data-table" style="min-width:0">
               <thead><tr><th>Company</th><th>P/E</th><th>Notes</th></tr></thead>
@@ -579,8 +812,8 @@ function renderDetail() {
         </section>
       </div>
 
-      <section class="surface-card mod-card" id="mod-9">
-        <div class="mod-header"><div class="mod-title"><span class="t-caption mod-index">09</span><h2 class="t-headline">Earnings Quality</h2></div></div>
+      <section class="surface-card mod-card" id="mod-earn">
+        <div class="mod-header"><div class="mod-title"><span class="mod-icon-badge">${icon("activity")}</span><h2 class="t-headline">Earnings Quality</h2></div></div>
         <div class="item-list">
           <div class="item-row"><span class="t-caption">Operating cash flow</span><span class="t-body">${esc(en.earningsQuality?.cashFlowFlag || "Verify in official RHP")}</span></div>
           <div class="item-row"><span class="t-caption">Margin trajectory</span><span class="t-body">${esc(en.earningsQuality?.marginTrend || "—")}</span></div>
@@ -588,22 +821,22 @@ function renderDetail() {
         </div>
       </section>
 
-      <section class="surface-card mod-card" id="mod-10">
-        <div class="mod-header"><div class="mod-title"><span class="t-caption mod-index">10</span><h2 class="t-headline">Overall IPO Assessment</h2></div><span class="chip">Factual SWOT · No Call</span></div>
+      <section class="surface-card mod-card" id="mod-swot">
+        <div class="mod-header"><div class="mod-title"><span class="mod-icon-badge">${icon("checkCircle")}</span><h2 class="t-headline">Overall IPO Assessment</h2></div><span class="chip">Factual SWOT · No Call</span></div>
         <div class="swot-grid">
           <div class="swot-cell"><span class="t-caption c-pos strong">Strengths</span><ul>${(en.swot?.strengths || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
           <div class="swot-cell"><span class="t-caption c-warn strong">Weaknesses</span><ul>${(en.swot?.weaknesses || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
-          <div class="swot-cell"><span class="t-caption strong">Opportunities</span><ul>${(en.swot?.opportunities || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+          <div class="swot-cell"><span class="t-caption c-accent strong">Opportunities</span><ul>${(en.swot?.opportunities || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
           <div class="swot-cell"><span class="t-caption c-neg strong">Threats</span><ul>${(en.swot?.threats || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
         </div>
-        <div class="callout"><p class="t-caption"><strong>Monitor:</strong> ${(en.monitor || []).map(esc).join(" · ")}</p></div>
+        <div class="callout"><p class="t-caption"><strong>Key items to monitor:</strong> ${(en.monitor || []).map(esc).join(" · ")}</p></div>
       </section>`
         : ""
     }
 
     <section class="surface-card mod-card" id="mod-sub">
       <div class="mod-header">
-        <h2 class="t-headline">Subscription &amp; Allotment Odds</h2>
+        <div class="mod-title"><span class="mod-icon-badge">${icon("barChart")}</span><h2 class="t-headline">Subscription &amp; Allotment Odds</h2></div>
         <span class="t-caption">${esc(d.liveUpdatedAt || "")}</span>
       </div>
       ${
@@ -620,65 +853,101 @@ function renderDetail() {
         cats.length
           ? cats
               .map(
-                (c) => `<div class="bar-row"><div class="bar-head"><span class="t-body">${esc(c.category.split("(")[0].trim())}</span><span class="t-body num strong">${c.times != null ? c.times.toFixed(2) + "x" : "—"}</span></div><div class="bar-track"><div class="bar-fill" style="width:${c.times ? Math.min(100, (c.times / maxCatTimes) * 100) : 0}%"></div></div></div>`
+                (c) => `<div class="bar-row"><div class="bar-head"><span class="t-body">${esc(c.category.split("(")[0].trim())}</span><span class="t-body num strong">${c.times != null ? c.times.toFixed(2) + "x" : "—"}</span></div><div class="bar-track"><div class="bar-fill ${c.times >= 10 ? "pos" : ""}" style="width:${c.times ? Math.min(100, (c.times / maxCatTimes) * 100) : 0}%"></div></div></div>`
               )
               .join("")
-          : `<p class="t-caption">Bid book opens when bidding starts.</p>`
+          : `<p class="t-caption">Live exchange bid book displays during active bidding dates.</p>`
       }
 
-      <!-- Progressive disclosure for official documents & raw exchange parameters -->
-      <details class="disclosure">
+      <details class="disclosure" style="margin-top:8px">
         <summary><span>Official documents &amp; exchange parameters</span>${icon("chevron")}</summary>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:16px">
-          ${(d.documents || []).map((doc) => `<a class="btn-outline btn-compact" href="${esc(doc.url)}" target="_blank" rel="noopener">${icon("file")} ${esc(doc.title)} ${icon("external")}</a>`).join("")}
+        <div class="disc-body">
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            ${(d.documents || []).map((doc) => `<a class="btn-outline btn-compact" href="${esc(doc.url)}" target="_blank" rel="noopener">${icon("file")} ${esc(doc.title)} ${icon("external")}</a>`).join("")}
+          </div>
+          ${
+            Object.keys(d.issueInfo || {}).length
+              ? `<div class="kv-grid" style="margin-top:16px">${Object.entries(d.issueInfo).slice(0, 10).map(([k, v]) => `<div class="kv-box"><span class="t-caption">${esc(k)}</span><span class="t-caption strong">${esc(v)}</span></div>`).join("")}</div>`
+              : ""
+          }
         </div>
-        ${
-          Object.keys(d.issueInfo || {}).length
-            ? `<div class="kv-grid" style="margin-top:16px">${Object.entries(d.issueInfo).slice(0, 8).map(([k, v]) => `<div class="kv-box"><span class="t-caption">${esc(k)}</span><span class="t-caption strong">${esc(v)}</span></div>`).join("")}</div>`
-            : ""
-        }
       </details>
     </section>
   `;
+
+  document.getElementById("shareIpoBtn")?.addEventListener("click", async () => {
+    const shareUrl = `${window.location.origin}/?ipo=${encodeURIComponent(d.symbol)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast(`Link copied for ${d.name}`);
+    } catch {
+      showToast(shareUrl);
+    }
+  });
+
+  const lotSlider = document.getElementById("lotSlider");
+  if (lotSlider && lotSize && priceMax) {
+    lotSlider.addEventListener("input", () => {
+      const lots = Number(lotSlider.value);
+      const shares = lots * lotSize;
+      const cap = shares * priceMax;
+      document.getElementById("lotSharesOut").textContent = `${lots} lot${lots > 1 ? "s" : ""} · ${fmtNum(shares)} sh`;
+      document.getElementById("lotCapOut").textContent = fmtRs(cap);
+      const tier = cap > 1000000 ? "bNII (> ₹10L)" : cap > 200000 ? (d.board === "SME" ? "SME HNI" : "sNII (₹2L–10L)") : d.board === "SME" ? "SME Retail" : "Retail (≤ ₹2L)";
+      document.getElementById("lotTierBadge").textContent = tier;
+    });
+  }
+
+  const peSlider = document.getElementById("peSlider");
+  if (peSlider && en?.epsLatest) {
+    peSlider.addEventListener("input", () => {
+      const pe = Number(peSlider.value);
+      document.getElementById("peValLabel").textContent = `${pe}x`;
+      document.getElementById("pePriceOut").textContent = `₹${(en.epsLatest * pe).toFixed(0)}`;
+    });
+  }
+
+  bindChartTooltips();
+  setupModuleRailControls();
   bindShared();
 }
 
 /* =====================================================================
-   View 3: Compare
+   View 3: Compare (with Real Logos)
    ===================================================================== */
 function renderCompare() {
-  const choices = [
-    { symbol: "OSWALCABLE", name: "Oswal Cables Limited" },
-    { symbol: "SFIL", name: "Shriram Food Industry Limited" },
-    { symbol: "TRANSLINE", name: "Transline Technologies Limited" },
-    { symbol: "CONCEPTIA", name: "Conceptia Technologies Limited" },
-  ];
-  const items = state.compareData.length ? state.compareData : choices;
+  if (scrollSpyCleanup) { scrollSpyCleanup(); scrollSpyCleanup = null; }
+  const items = state.compareData.length ? state.compareData : ENRICHED_CHOICES.slice(0, 3);
   const rows = [
     ["Status", (x) => statusChip(x)],
-    ["Listing date", (x) => `<span class="num">${esc(x.listingDate || x.enrichment?.listingDate || "TBA")}</span>`],
+    ["Listing date", (x) => `<span class="num strong">${esc(x.listingDate || x.enrichment?.listingDate || "TBA")}</span>`],
     ["Price band", (x) => `<span class="num">${esc(x.priceRange || "TBA")}</span>`],
     ["Issue size", (x) => `<span class="num">${fmtCr(x.enrichment?.issueSizeCr ?? x.issueSizeCr)}</span>`],
     ["Fresh issue", (x) => `<span class="num c-pos">${x.enrichment?.freshCr != null ? fmtCr(x.enrichment.freshCr) : "—"}</span>`],
     ["OFS", (x) => `<span class="num">${x.enrichment?.ofsCr != null ? fmtCr(x.enrichment.ofsCr) : "—"}</span>`],
-    ["Final / Live sub.", (x) => `<span class="num strong">${x.subscriptionTotal > 0 ? x.subscriptionTotal.toFixed(2) + "x" : "—"}</span>`],
+    ["Final / Live sub.", (x) => `<span class="num strong c-accent">${x.subscriptionTotal > 0 ? x.subscriptionTotal.toFixed(2) + "x" : "—"}</span>`],
     ["Post-issue P/E", (x) => `<span class="num">${x.enrichment?.postIssuePE ? x.enrichment.postIssuePE + "x" : "—"}</span>`],
     ["Debt / Equity", (x) => `<span class="num">${esc(x.enrichment?.balanceSheet?.debtToEquity || "—")}</span>`],
     ["ROE (FY26)", (x) => `<span class="num">${esc(x.enrichment?.ratios?.roeFY26 || "—")}</span>`],
   ];
 
   root.innerHTML = `
-    <div class="section-header"><div><h1 class="t-title">Compare IPOs</h1><p class="t-caption">Side-by-side filing metrics without scores or opinions.</p></div></div>
+    <div class="section-header"><div><h1 class="t-title">Compare IPOs</h1><p class="t-caption">Side-by-side verified RHP metrics without scores or opinions.</p></div></div>
     <div class="compare-controls">
       ${[0, 1, 2]
         .map(
-          (slot) => `<select class="select-input" data-compare-slot="${slot}" aria-label="Compare slot ${slot + 1}">${choices.map((c) => `<option value="${c.symbol}" ${state.compareSymbols[slot] === c.symbol ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`
+          (slot) => `<select class="select-input" data-compare-slot="${slot}" aria-label="Compare slot ${slot + 1}">${ENRICHED_CHOICES.map((c) => `<option value="${c.symbol}" ${state.compareSymbols[slot] === c.symbol ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`
         )
         .join("")}
     </div>
     <div class="table-wrap">
       <table class="data-table">
-        <thead><tr><th>Metric</th>${items.slice(0, 3).map((x) => `<th><button class="text-link strong" data-open-sym="${esc(x.symbol)}">${esc(x.name || x.symbol)}</button></th>`).join("")}</tr></thead>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            ${items.slice(0, 3).map((x) => `<th><button class="text-link strong" style="display:inline-flex;align-items:center;gap:8px" data-open-sym="${esc(x.symbol)}">${companyLogo(x, "co-logo-sm")} <span>${esc(x.name || x.symbol)}</span></button></th>`).join("")}
+          </tr>
+        </thead>
         <tbody>${rows.map(([l, fn]) => `<tr><td class="muted">${l}</td>${items.slice(0, 3).map((x) => `<td>${fn(x)}</td>`).join("")}</tr>`).join("")}</tbody>
       </table>
     </div>
@@ -694,29 +963,25 @@ function renderCompare() {
 }
 
 /* =====================================================================
-   View 4: Instant RHP Reader
+   View 4: Instant RHP Reader (with Real Logos)
    ===================================================================== */
 function renderReader() {
-  const list = [
-    { symbol: "OSWALCABLE", name: "Oswal Cables Limited", meta: "Closed · 5.89x · List 4 Jan" },
-    { symbol: "SFIL", name: "Shriram Food Industry Limited", meta: "Closed · 12.51x · List 4 Jan" },
-    { symbol: "TRANSLINE", name: "Transline Technologies Limited", meta: "Closed · 12.20x · List 4 Jan" },
-    { symbol: "CONCEPTIA", name: "Conceptia Technologies Limited", meta: "SME · 965.23x · List 4 Jan" },
-  ];
+  if (scrollSpyCleanup) { scrollSpyCleanup(); scrollSpyCleanup = null; }
   const d = state.readerDetail && state.readerDetail.symbol === state.readerSelectedSym ? state.readerDetail : null;
   const en = d?.enrichment || null;
 
   root.innerHTML = `
-    <div class="section-header"><div><h1 class="t-title">RHP Analysis</h1><p class="t-caption">Instant 10-module summaries of recent filings, or upload any full RHP PDF.</p></div></div>
+    <div class="section-header"><div><h1 class="t-title">Instant RHP Reader</h1><p class="t-caption">Structured filing summaries for recent IPOs, or upload any official RHP PDF.</p></div></div>
     <div class="reader-grid">
       <aside class="surface-card" style="display:flex;flex-direction:column;gap:8px">
-        ${list
-          .map(
-            (i) => `<button class="snapshot-row" data-reader-sym="${i.symbol}" style="${!state.localPdfUrl && state.readerSelectedSym === i.symbol ? "border-color:var(--accent)" : ""}">
+        ${ENRICHED_CHOICES.map(
+          (i) => `<button class="snapshot-row" data-reader-sym="${i.symbol}" style="${!state.localPdfUrl && state.readerSelectedSym === i.symbol ? "border-color:var(--accent);background:var(--surface-tint)" : ""}">
+            <div class="snapshot-lead">
+              ${companyLogo({ symbol: i.symbol, name: i.name, logoUrl: state.catalog.find((c) => c.symbol === i.symbol)?.logoUrl || "", brandColor: state.catalog.find((c) => c.symbol === i.symbol)?.brandColor || "#ea580c" }, "co-logo-sm")}
               <div class="snapshot-left"><span class="t-body strong">${esc(i.name)}</span><span class="t-caption num">${esc(i.meta)}</span></div>
-            </button>`
-          )
-          .join("")}
+            </div>
+          </button>`
+        ).join("")}
         <label class="dropzone" id="pdfDropzone" style="margin-top:8px">
           <input type="file" id="localPdfInput" accept="application/pdf" hidden />
           ${icon("upload", false)}
@@ -738,13 +1003,16 @@ function renderReader() {
             ? `<p class="t-body muted">Loading filing analysis...</p>`
             : `
           <div class="mod-header">
-            <div><h2 class="t-headline">${esc(d.name)}</h2><span class="t-caption num">Price ${esc(d.priceRange)} · List ${esc(d.listingDate)} · Final Sub ${d.subscriptionTotal ? d.subscriptionTotal.toFixed(2) + "x" : "—"}</span></div>
-            <button class="btn-solid btn-compact" data-open-sym="${esc(d.symbol)}">All 10 Modules ${icon("arrowRight")}</button>
+            <div class="detail-title-row">
+              ${companyLogo(d)}
+              <div><h2 class="t-headline">${esc(d.name)}</h2><span class="t-caption num">Price ${esc(d.priceRange)} · List ${esc(d.listingDate)} · Final Sub ${d.subscriptionTotal ? d.subscriptionTotal.toFixed(2) + "x" : "—"}</span></div>
+            </div>
+            <button class="btn-solid btn-compact" data-open-sym="${esc(d.symbol)}">Open Full Analysis ${icon("arrowRight")}</button>
           </div>
           <p class="t-body muted">${esc(en.businessSummary)}</p>
           <div class="two-col">
-            <div class="item-list"><span class="t-caption c-pos strong">Strengths</span>${en.strengths.map((s) => `<div class="item-row pro"><span class="t-body strong">${esc(s.title)}</span><span class="t-caption">${esc(s.detail)}</span></div>`).join("")}</div>
-            <div class="item-list"><span class="t-caption c-neg strong">Risks</span>${en.risks.map((r) => `<div class="item-row con"><span class="t-body strong">${esc(r.title)}</span><span class="t-caption">${esc(r.detail)}</span></div>`).join("")}</div>
+            <div class="item-list"><span class="t-caption c-pos strong">Disclosed Strengths</span>${en.strengths.map((s) => `<div class="item-row pro"><span class="t-body strong">${esc(s.title)}</span><span class="t-caption">${esc(s.detail)}</span></div>`).join("")}</div>
+            <div class="item-list"><span class="t-caption c-neg strong">Disclosed Risks</span>${en.risks.map((r) => `<div class="item-row con"><span class="t-body strong">${esc(r.title)}</span><span class="t-caption">${esc(r.detail)}</span></div>`).join("")}</div>
           </div>`
         }
       </section>
@@ -796,12 +1064,13 @@ function renderReader() {
 }
 
 function renderCompliance() {
+  if (scrollSpyCleanup) { scrollSpyCleanup(); scrollSpyCleanup = null; }
   root.innerHTML = `
     <section class="surface-card" style="display:flex;flex-direction:column;gap:16px">
       <h1 class="t-title">Compliance &amp; Data Policy</h1>
       <p class="t-body muted">ArthaLens tracks verified exchange disclosures and Red Herring Prospectus filings without publishing Grey Market Premium (GMP), predicted listing prices, or buy/apply/avoid advice.</p>
       <div class="two-col">
-        <div class="item-row pro"><span class="t-body strong">Included</span><span class="t-caption">Official NSE status, final/live subscription, tentative listing dates, and 10-module RHP filing summaries.</span></div>
+        <div class="item-row pro"><span class="t-body strong">Included</span><span class="t-caption">Official NSE status, final/live subscription, tentative listing dates, company logos, and factual RHP summaries.</span></div>
         <div class="item-row con"><span class="t-body strong">Excluded</span><span class="t-caption">GMP, Kostak, expected listing-gain percentages, and unregistered investment recommendations.</span></div>
       </div>
     </section>
@@ -809,7 +1078,7 @@ function renderCompliance() {
 }
 
 /* =====================================================================
-   Router & Chrome
+   Router & Global Controls
    ===================================================================== */
 function render() {
   applyTheme();
@@ -827,6 +1096,7 @@ function render() {
   else if (state.view === "compare") renderCompare();
   else if (state.view === "reader") renderReader();
   else if (state.view === "compliance") renderCompliance();
+  syncTopbarHeight();
 }
 
 async function navigate(view, symbol) {
@@ -843,6 +1113,7 @@ async function navigate(view, symbol) {
     await loadDetail(symbol);
     document.title = `${state.activeDetail?.name || symbol} — ArthaLens`;
     window.scrollTo({ top: 0, behavior: "smooth" });
+    syncTopbarHeight();
     return;
   } else if (view === "compare") {
     await loadCompareData();
@@ -885,10 +1156,12 @@ document.getElementById("themeToggleBtn").addEventListener("click", () => {
   applyTheme();
 });
 document.getElementById("forceSyncBtn").addEventListener("click", async () => {
+  showToast("Syncing live NSE feed...");
   await fetch("/api/sync", { method: "POST" });
   await loadCatalog();
   if (state.view === "discover") renderDiscover();
   if (state.view === "detail") await loadDetail(state.selectedSymbol);
+  showToast("Live feed refreshed");
 });
 
 const searchModal = document.getElementById("searchModal");
@@ -902,7 +1175,10 @@ async function runModalSearch(q) {
     (data.items || [])
       .map(
         (ipo) => `<button class="search-item" data-pick-sym="${esc(ipo.symbol)}">
-          <div><div class="t-body strong">${esc(ipo.name)}</div><div class="t-caption num">${esc(ipo.symbol)} · ${esc(ipo.board)} · List ${esc(ipo.listingDate || "TBA")}</div></div>
+          <div class="snapshot-lead">
+            ${companyLogo(ipo, "co-logo-sm")}
+            <div><div class="t-body strong">${esc(ipo.name)}</div><div class="t-caption num">${esc(ipo.symbol)} · ${esc(ipo.board)} · List ${esc(ipo.listingDate || "TBA")}</div></div>
+          </div>
           ${statusChip(ipo)}
         </button>`
       )
@@ -932,6 +1208,14 @@ searchModal.addEventListener("click", (e) => {
 
 (async function boot() {
   applyTheme();
+  syncTopbarHeight();
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(syncTopbarHeight);
+    const tb = document.getElementById("topbarShell");
+    if (tb) ro.observe(tb);
+  }
+  window.addEventListener("resize", syncTopbarHeight, { passive: true });
+
   await loadCatalog();
   const params = new URLSearchParams(window.location.search);
   const deepIpo = params.get("ipo");

@@ -3,28 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#c2410c" />
+  <meta name="theme-color" content="#ea580c" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>ArthaLens — Live Indian IPO Research &amp; RHP Analysis</title>
-  <meta name="description" content="Factual NSE &amp; BSE IPO subscription data, upcoming SEBI DRHP pipeline, and 10-module Red Herring Prospectus analysis. Zero GMP, zero price targets." />
+  <meta name="description" content="Factual NSE &amp; BSE IPO subscription data, upcoming SEBI DRHP pipeline, and Red Herring Prospectus analysis. Zero GMP, zero price targets." />
   <meta name="robots" content="index, follow" />
   <meta property="og:title" content="ArthaLens — Live IPO Research &amp; RHP Analysis" />
-  <meta property="og:description" content="Verified NSE IPO status, final closing subscription, listing dates, and 10-module RHP breakdowns." />
+  <meta property="og:description" content="Verified NSE IPO status, final closing subscription, listing dates, company logos, and interactive RHP breakdowns." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
-  <!-- Floating Navigation (Liquid Glass Layer) -->
-  <header class="topbar-shell">
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Floating Navigation -->
+  <header class="topbar-shell" id="topbarShell">
     <nav class="topbar liquid-glass" aria-label="Primary Navigation">
       <button class="brand-btn" data-nav="discover" aria-label="ArthaLens Home">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
             <path d="M12 8V16M8.5 10.5L12 8L15.5 10.5"/>
           </svg>
@@ -38,22 +40,22 @@
         <button class="nav-tab" data-quick-status="Upcoming" role="tab">Upcoming</button>
         <button class="nav-tab" data-quick-status="Closed" role="tab">Closed</button>
         <button class="nav-tab" data-nav="compare" role="tab">Compare</button>
-        <button class="nav-tab" data-nav="reader" role="tab">RHP</button>
+        <button class="nav-tab" data-nav="reader" role="tab">RHP Reader</button>
       </div>
 
       <div class="topbar-actions">
         <button class="control-btn" id="openSearchBtn" aria-label="Search IPOs" title="Search IPOs">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/>
           </svg>
           <span class="hide-sm">Search</span>
         </button>
 
         <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle theme" title="Toggle theme">
-          <svg class="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/><path d="M12 3V5M12 19V21M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M3 12H5M19 12H21M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9"/>
           </svg>
-          <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>
           </svg>
         </button>
@@ -64,19 +66,19 @@
   <!-- Main Content -->
   <main id="appRoot" class="viewport"></main>
 
-  <!-- Minimal Solid Footer -->
+  <!-- Clean Footer -->
   <footer class="footer-shell">
     <div class="footer-card">
       <div class="footer-top">
         <div class="footer-status">
-          <span class="status-dot" id="syncDot" aria-hidden="true"></span>
+          <span class="status-dot pulse" id="syncDot" aria-hidden="true"></span>
           <span class="t-caption" id="ribbonText">Connecting to NSE India live feed...</span>
         </div>
-        <button class="text-btn" id="forceSyncBtn">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <button class="btn-outline btn-compact" id="forceSyncBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 12a8 8 0 11-2.34-5.66L20 8.5"/><path d="M20 4v4.5h-4.5"/>
           </svg>
-          <span>Sync</span>
+          <span>Refresh Live Feed</span>
         </button>
       </div>
       <div class="footer-links">
@@ -92,17 +94,17 @@
     </div>
   </footer>
 
-  <!-- Search Sheet (Liquid Glass Layer) -->
+  <!-- Search Modal -->
   <div class="modal-backdrop" id="searchModal" hidden>
     <div class="modal-sheet liquid-glass" role="dialog" aria-modal="true" aria-label="Search IPOs">
       <div class="search-head">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/>
         </svg>
-        <input type="text" id="globalSearchInput" placeholder="Search 1,500+ NSE IPOs (e.g. Oswal Cables, Transline)" autocomplete="off" />
+        <input type="text" id="globalSearchInput" placeholder="Search 1,500+ NSE IPOs (e.g. Oswal Cables, Carlsberg)" autocomplete="off" />
         <button class="btn-solid btn-compact" id="globalSearchSubmitBtn">Search</button>
         <button class="icon-btn" id="closeSearchBtn" aria-label="Close search">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6L6 18M6 6L18 18"/>
           </svg>
         </button>
@@ -111,6 +113,9 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=8"></script>
+  <!-- Toast Root -->
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="./app.js?v=9"></script>
 </body>
 </html>
