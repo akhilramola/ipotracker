@@ -3,147 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ea580c" />
+  <meta name="theme-color" content="#c2410c" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>ArthaLens Live — Real-Time Spatial IPO Research &amp; Official RHP Hub</title>
-  <meta name="description" content="ArthaLens Live — Track real-time NSE India IPO subscription, upcoming SEBI DRHP pipeline, Fresh vs OFS split, and official full RHP filings. Zero GMP, zero price targets." />
+  <title>ArthaLens — Live Indian IPO Research &amp; RHP Analysis</title>
+  <meta name="description" content="Factual NSE &amp; BSE IPO subscription data, upcoming SEBI DRHP pipeline, and 10-module Red Herring Prospectus analysis. Zero GMP, zero price targets." />
   <meta name="robots" content="index, follow" />
-  <meta property="og:title" content="ArthaLens Live — Real-Time Spatial IPO Research &amp; RHP Hub" />
-  <meta property="og:description" content="Live NSE IPO bidding, QIB/NII/Retail subscription multiples, upcoming DRHP pipeline, and full official RHP PDFs." />
+  <meta property="og:title" content="ArthaLens — Live IPO Research &amp; RHP Analysis" />
+  <meta property="og:description" content="Verified NSE IPO status, final closing subscription, listing dates, and 10-module RHP breakdowns." />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ArthaLens Live — Real-Time IPO Subscription &amp; RHP Research" />
-  <meta name="twitter:description" content="Check live NSE Open IPOs (Oswal Cables, Shriram Food, Transline, Conceptia), upcoming DRHP filings, and official RHP documents." />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "ArthaLens Live",
-    "description": "Real-time Indian IPO subscription tracker and factual Red Herring Prospectus (RHP) research hub.",
-    "url": "http://localhost:4173/"
-  }
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
-  <!-- Ambient Spatial Lighting Field -->
-  <div class="spatial-backdrop" aria-hidden="true">
-    <div class="aurora aurora-indigo"></div>
-    <div class="aurora aurora-teal"></div>
-    <div class="aurora aurora-violet"></div>
-    <div class="ambient-grid"></div>
-  </div>
-
-  <!-- Top Floating Spatial Navigation Rail -->
+  <!-- Floating Navigation (Liquid Glass Layer) -->
   <header class="topbar-shell">
-    <nav class="topbar glass-plane z-top" aria-label="Primary Navigation">
+    <nav class="topbar liquid-glass" aria-label="Primary Navigation">
       <button class="brand-btn" data-nav="discover" aria-label="ArthaLens Home">
-        <span class="brand-orb" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2.5L21 7.7V16.3L12 21.5L3 16.3V7.7L12 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M12 7.2L16.8 10V15.5L12 18.2L7.2 15.5V10L12 7.2Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.4"/>
-            <circle cx="12" cy="12.6" r="1.9" fill="currentColor"/>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
+            <path d="M12 8V16M8.5 10.5L12 8L15.5 10.5"/>
           </svg>
         </span>
-        <span class="brand-text">
-          <span class="brand-name">ArthaLens</span>
-          <span class="brand-tag">LIVE NSE</span>
-        </span>
+        <span class="brand-name">ArthaLens</span>
       </button>
 
-      <div class="nav-pills" role="tablist">
-        <button class="nav-pill active" data-nav="discover" role="tab">All</button>
-        <button class="nav-pill" data-quick-status="Open" role="tab">Open</button>
-        <button class="nav-pill" data-quick-status="Upcoming" role="tab">Upcoming</button>
-        <button class="nav-pill" data-quick-status="Closed" role="tab">Closed</button>
-        <button class="nav-pill" data-nav="compare" role="tab">Compare</button>
-        <button class="nav-pill" data-nav="reader" role="tab">RHP</button>
+      <div class="nav-tabs" role="tablist" aria-label="IPO Status Views">
+        <button class="nav-tab active" data-nav="discover" role="tab">All</button>
+        <button class="nav-tab" data-quick-status="Open" role="tab">Open</button>
+        <button class="nav-tab" data-quick-status="Upcoming" role="tab">Upcoming</button>
+        <button class="nav-tab" data-quick-status="Closed" role="tab">Closed</button>
+        <button class="nav-tab" data-nav="compare" role="tab">Compare</button>
+        <button class="nav-tab" data-nav="reader" role="tab">RHP</button>
       </div>
 
       <div class="topbar-actions">
-        <!-- Standard Visible Search Button -->
-        <button class="icon-pill search-btn-std" id="openSearchBtn" title="Search all 1,500+ NSE IPOs">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <span>Search</span>
+        <button class="control-btn" id="openSearchBtn" aria-label="Search IPOs" title="Search IPOs">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/>
+          </svg>
+          <span class="hide-sm">Search</span>
         </button>
 
-        <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark/light theme" title="Switch Theme">
-          <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle theme" title="Toggle theme">
+          <svg class="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 3V5M12 19V21M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M3 12H5M19 12H21M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9"/>
+          </svg>
+          <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>
+          </svg>
         </button>
       </div>
     </nav>
   </header>
 
-  <!-- Live Sync Ribbon -->
-  <div class="compliance-ribbon">
-    <div class="ribbon-inner">
-      <span class="dot-live" id="syncRibbonDot"></span>
-      <span id="ribbonText">Connecting to live NSE India IPO feeds…</span>
-      <button class="ribbon-link" id="forceSyncBtn">↻ Sync Live</button>
-    </div>
-  </div>
-
-  <!-- Main Spatial Viewport -->
+  <!-- Main Content -->
   <main id="appRoot" class="viewport"></main>
 
-  <!-- Global Footer -->
+  <!-- Minimal Solid Footer -->
   <footer class="footer-shell">
-    <div class="footer-card glass-plane">
-      <div class="footer-grid">
-        <div>
-          <div class="brand-text footer-brand">
-            <span class="brand-name">ArthaLens</span>
-            <span class="badge badge-emerald">Live NSE Feed</span>
-          </div>
-          <p class="footer-copy" id="footerDesc">
-            Real-time Open &amp; Past IPO data streamed server-side from NSE India, paired with SEBI's DRHP pipeline and direct official full-RHP archive links.
-          </p>
+    <div class="footer-card">
+      <div class="footer-top">
+        <div class="footer-status">
+          <span class="status-dot" id="syncDot" aria-hidden="true"></span>
+          <span class="t-caption" id="ribbonText">Connecting to NSE India live feed...</span>
         </div>
-        <div>
-          <h4 class="footer-heading">Platform</h4>
-          <ul class="footer-links">
-            <li><button data-nav="discover">Live IPO Directory</button></li>
-            <li><button data-nav="compare">Compare Open IPOs</button></li>
-            <li><button data-nav="reader">Full Official RHP Reader</button></li>
-            <li><button data-nav="compliance">SEBI Compliance Guardrails</button></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="footer-heading">Official Regulators &amp; Archives</h4>
-          <ul class="footer-links">
-            <li><a href="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11" target="_blank" rel="noopener">SEBI Public Issues (Full RHPs) ↗</a></li>
-            <li><a href="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=10" target="_blank" rel="noopener">SEBI Draft Filings (DRHPs) ↗</a></li>
-            <li><a href="https://www.nseindia.com/market-data/all-upcoming-issues-ipo" target="_blank" rel="noopener">NSE Live IPO Bidding ↗</a></li>
-          </ul>
-        </div>
+        <button class="text-btn" id="forceSyncBtn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12a8 8 0 11-2.34-5.66L20 8.5"/><path d="M20 4v4.5h-4.5"/>
+          </svg>
+          <span>Sync</span>
+        </button>
       </div>
-      <div class="footer-disclaimer">
-        <strong>Mandatory Regulatory Notice:</strong> Investments in securities market are subject to market risks. Read all the related documents carefully before investing. ArthaLens is <strong>not</strong> registered with SEBI as an Investment Adviser or Research Analyst. Zero Grey Market Premium (GMP), zero predicted listing gains, and zero Buy/Apply/Avoid ratings. Always download and verify final figures from the official full RHP on SEBI / NSE / BSE before applying.
+      <div class="footer-links">
+        <button class="text-link" data-nav="discover">All IPOs</button>
+        <button class="text-link" data-nav="compare">Compare</button>
+        <button class="text-link" data-nav="reader">RHP Reader</button>
+        <button class="text-link" data-nav="compliance">Compliance</button>
+        <a class="text-link" href="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11" target="_blank" rel="noopener">SEBI Public Issues</a>
       </div>
+      <p class="t-caption muted">
+        Factual summaries of public filings only. ArthaLens is not registered with SEBI as an Investment Adviser or Research Analyst. Zero GMP, zero predicted listing prices, and zero apply/avoid recommendations. Verify final terms in the official RHP before investing.
+      </p>
     </div>
   </footer>
 
-  <!-- Standard Live Search Modal (Searches ALL 1,500+ NSE IPOs) -->
+  <!-- Search Sheet (Liquid Glass Layer) -->
   <div class="modal-backdrop" id="searchModal" hidden>
-    <div class="modal-pane glass-plane z-modal" role="dialog" aria-modal="true" aria-label="Search IPOs">
+    <div class="modal-sheet liquid-glass" role="dialog" aria-modal="true" aria-label="Search IPOs">
       <div class="search-head">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="text" id="globalSearchInput" placeholder="Search live & past IPOs (e.g. Oswal Cables, Transline, Hyundai...)" autocomplete="off" />
-        <button class="btn btn-primary btn-sm" id="globalSearchSubmitBtn">Search</button>
-        <button class="icon-btn" id="closeSearchBtn" aria-label="Close search" style="width:32px;height:32px">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/>
+        </svg>
+        <input type="text" id="globalSearchInput" placeholder="Search 1,500+ NSE IPOs (e.g. Oswal Cables, Transline)" autocomplete="off" />
+        <button class="btn-solid btn-compact" id="globalSearchSubmitBtn">Search</button>
+        <button class="icon-btn" id="closeSearchBtn" aria-label="Close search">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6L18 18"/>
+          </svg>
         </button>
       </div>
       <div id="globalSearchResults" class="search-results"></div>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
