@@ -42,7 +42,7 @@ const state = {
   view: "discover", // discover | detail | compare | reader | compliance
   selectedSymbol: "OSWALCABLE",
   theme: localStorage.getItem("arthalens-theme-v3") || "light",
-  lang: localStorage.getItem("arthalens-lang") || "hi",
+  lang: "en",
   statusFilter: "All",
   boardFilter: "All",
   searchQuery: "",
@@ -112,11 +112,8 @@ function statusBadgeClass(status) {
 function applyThemeAndLang() {
   document.documentElement.setAttribute("data-theme", state.theme);
   localStorage.setItem("arthalens-theme-v3", state.theme);
-  localStorage.setItem("arthalens-lang", state.lang);
-  const langLabel = document.getElementById("langLabel");
-  if (langLabel) langLabel.textContent = state.lang === "hi" ? "ह · EN" : "EN · ह";
   const footerDesc = document.getElementById("footerDesc");
-  if (footerDesc) footerDesc.textContent = COPY[state.lang].footerDesc;
+  if (footerDesc) footerDesc.textContent = COPY.en.footerDesc;
 }
 
 function updateSyncRibbon() {
@@ -531,6 +528,17 @@ function renderDetail() {
   const sNiiMinLots = lotSize && priceMax ? Math.max(2, Math.floor(200000 / (lotSize * priceMax)) + 1) : null;
   const bNiiMinLots = lotSize && priceMax ? Math.floor(1000000 / (lotSize * priceMax)) + 1 : null;
 
+  const cagr = (a, b, yrs = 2) => (a > 0 && b > 0 ? ((Math.pow(b / a, 1 / yrs) - 1) * 100).toFixed(1) + "%" : "—");
+  const revCagr = fy24 && fy26 ? cagr(fy24.revenue, fy26.revenue, 2) : "—";
+  const patCagr = fy24 && fy26 ? cagr(fy24.pat, fy26.pat, 2) : "—";
+  const ebitdaCagr = fy24?.ebitda && fy26?.ebitda ? cagr(fy24.ebitda, fy26.ebitda, 2) : "—";
+  const finInsight =
+    revGrowthPct != null && patGrowthPct != null
+      ? Number(patGrowthPct) < Number(revGrowthPct) - 15
+        ? `Revenue grew +${revGrowthPct}% (FY24→FY26) while PAT grew slower (+${patGrowthPct}%), indicating margin compression or higher costs.`
+        : `Revenue (${revGrowthPct >= 0 ? "+" : ""}${revGrowthPct}%) and PAT (${patGrowthPct >= 0 ? "+" : ""}${patGrowthPct}%) expanded together from FY24 to FY26.`
+      : "Review restated annual and interim figures directly inside the official RHP.";
+
   root.innerHTML = `
     <div class="back-row">
       <button class="btn btn-glass btn-sm" data-nav="discover">← Back to Live Directory</button>
@@ -550,7 +558,7 @@ function renderDetail() {
               <span class="badge ${statusBadgeClass(d.status)}">${escapeHtml(d.status || "Pipeline")}</span>
               <span class="badge ${d.board === "SME" ? "badge-cyan" : "badge-indigo"}">${escapeHtml(d.board || "Mainboard")} · ${escapeHtml(d.exchange || "NSE & BSE")}</span>
               <span class="badge badge-neutral mono">${escapeHtml(d.symbol)}</span>
-              ${en?.incorporated && en.incorporated !== "N/A (see RHP)" ? `<span class="badge badge-neutral">Inc. ${escapeHtml(en.incorporated)} (${en.ageYears} yrs)</span>` : ""}
+              ${en?.incorporated && en.incorporated !== "Check RHP" ? `<span class="badge badge-neutral">Inc. ${escapeHtml(en.incorporated)} (${en.ageYears} yrs)</span>` : ""}
             </div>
           </div>
         </div>
@@ -562,71 +570,262 @@ function renderDetail() {
       </div>
 
       <div class="detail-kpis">
-        <div class="kpi-orb">
-          <div class="kpi-label">Price Band</div>
-          <div class="kpi-num mono" style="font-size:1.15rem">${escapeHtml(d.priceRange || "TBA")}</div>
-        </div>
-        <div class="kpi-orb">
-          <div class="kpi-label">Issue Size</div>
-          <div class="kpi-num indigo mono" style="font-size:1.15rem">${totalCr ? fmtCr(totalCr) : escapeHtml(d.issueSizeNote || "See RHP")}</div>
-        </div>
-        <div class="kpi-orb">
-          <div class="kpi-label">Fresh Issue %</div>
-          <div class="kpi-num emerald mono" style="font-size:1.15rem">${freshPct != null ? freshPct + "%" : escapeHtml(d.issueType || "—")}</div>
-        </div>
-        <div class="kpi-orb">
-          <div class="kpi-label">Bid Lot / Min. Ticket</div>
-          <div class="kpi-num cyan mono" style="font-size:1.05rem">${lotSize ? `${lotSize} · ${fmtRs(lotSize * priceMax)}` : "TBA"}</div>
-        </div>
-        <div class="kpi-orb">
-          <div class="kpi-label">Listing Date</div>
-          <div class="kpi-num amber mono" style="font-size:1.1rem">${escapeHtml(d.listingDate || d.expectedWindow || "TBA")}</div>
-        </div>
+        <div class="kpi-orb"><div class="kpi-label">Price Band</div><div class="kpi-num mono" style="font-size:1.15rem">${escapeHtml(d.priceRange || "TBA")}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Issue Size</div><div class="kpi-num indigo mono" style="font-size:1.15rem">${totalCr ? fmtCr(totalCr) : escapeHtml(d.issueSizeNote || "See RHP")}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Fresh Issue %</div><div class="kpi-num emerald mono" style="font-size:1.15rem">${freshPct != null ? freshPct + "%" : escapeHtml(d.issueType || "—")}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Bid Lot / Ticket</div><div class="kpi-num cyan mono" style="font-size:1.05rem">${lotSize ? `${lotSize} · ${fmtRs(lotSize * priceMax)}` : "TBA"}</div></div>
+        <div class="kpi-orb"><div class="kpi-label">Listing Date</div><div class="kpi-num amber mono" style="font-size:1.1rem">${escapeHtml(d.listingDate || d.expectedWindow || "TBA")}</div></div>
       </div>
     </section>
 
-    <!-- Deeper Analytical Insights Strip (Pure Official Data & Live Ratios) -->
-    <section class="insight-strip" aria-label="Key Analytical Insights">
-      <div class="insight-box">
-        <div class="kv-k">2-Yr Revenue Growth</div>
-        <div class="insight-val" style="color:${revGrowthPct != null && Number(revGrowthPct) >= 0 ? "var(--emerald)" : "var(--text-primary)"}">${revGrowthPct != null ? (Number(revGrowthPct) >= 0 ? "+" : "") + revGrowthPct + "%" : "See RHP"}</div>
-        <div class="insight-sub">${fy24 && fy26 ? `FY24 ₹${fy24.revenue} → FY26 ₹${fy26.revenue} Cr` : "Download official RHP"}</div>
-      </div>
-      <div class="insight-box gold">
-        <div class="kv-k">Capital Quality Signal</div>
-        <div class="insight-val" style="font-size:1.02rem;color:${freshPct === 0 ? "var(--rose)" : freshPct >= 65 ? "var(--emerald)" : "var(--amber)"}">${escapeHtml(capitalLabel)}</div>
-        <div class="insight-sub">${freshCr != null && ofsCr != null ? `Fresh ₹${freshCr} Cr · OFS ₹${ofsCr} Cr` : "Check issue structure"}</div>
-      </div>
-      <div class="insight-box sage">
-        <div class="kv-k">QIB Institutional Bid</div>
-        <div class="insight-val" style="color:var(--brand-bright)">${qibTimes}</div>
-        <div class="insight-sub">${cutOffPct != null ? `Retail Cut-Off Bids: ${cutOffPct}%` : "Live institutional book"}</div>
-      </div>
-      <div class="insight-box ${patGrowthPct != null && Number(patGrowthPct) > 0 ? "" : "crimson"}">
-        <div class="kv-k">2-Yr PAT Growth</div>
-        <div class="insight-val" style="color:${patGrowthPct != null && Number(patGrowthPct) >= 0 ? "var(--emerald)" : "var(--text-primary)"}">${patGrowthPct != null ? (Number(patGrowthPct) >= 0 ? "+" : "") + patGrowthPct + "%" : "See RHP"}</div>
-        <div class="insight-sub">${fy26 ? `FY26 PAT Margin: ${escapeHtml(fy26.margin)}` : "Restated profit trend"}</div>
-      </div>
-    </section>
-
-    <!-- Instant Executive Summary: Pros, Cons, History & Allotment Odds (Above the Fold!) -->
     ${
       en
         ? `
+      <!-- 10-Module Sticky Analytical Jump Rail -->
+      <div class="module-rail-wrap">
+        <nav class="module-rail glass-plane z-top" aria-label="10 Analytical Modules">
+          ${[
+            ["mod-1", "01 Financials"],
+            ["mod-2", "02 Balance Sheet"],
+            ["mod-3", "03 Business Model"],
+            ["mod-4", "04 Valuation"],
+            ["mod-5", "05 Governance"],
+            ["mod-6", "06 Hidden Risks"],
+            ["mod-7", "07 Fund Use"],
+            ["mod-8", "08 Peers"],
+            ["mod-9", "09 Earnings Quality"],
+            ["mod-10", "10 Assessment"],
+            ["mod-sub", "Live Bids"],
+          ]
+            .map(([id, lbl]) => `<a class="mod-link" href="#${id}">${lbl}</a>`)
+            .join("")}
+        </nav>
+      </div>
+
+      <!-- Executive KPI Insight Strip -->
+      <section class="insight-strip" aria-label="Key Analytical Insights">
+        <div class="insight-box">
+          <div class="kv-k">Revenue CAGR (2Y)</div>
+          <div class="insight-val" style="color:var(--emerald)">${revCagr}</div>
+          <div class="insight-sub">${fy24 && fy26 ? `FY24 ₹${fy24.revenue} → FY26 ₹${fy26.revenue} Cr` : "Official RHP"}</div>
+        </div>
+        <div class="insight-box gold">
+          <div class="kv-k">Capital Quality</div>
+          <div class="insight-val" style="font-size:1rem;color:${freshPct === 0 ? "var(--rose)" : freshPct >= 65 ? "var(--emerald)" : "var(--amber)"}">${escapeHtml(capitalLabel)}</div>
+          <div class="insight-sub">${freshCr != null ? `Fresh ₹${freshCr} · OFS ₹${ofsCr} Cr` : "Issue structure"}</div>
+        </div>
+        <div class="insight-box sage">
+          <div class="kv-k">QIB Bid / Cut-Off</div>
+          <div class="insight-val" style="color:var(--brand-bright)">${qibTimes}</div>
+          <div class="insight-sub">${cutOffPct != null ? `Retail Cut-Off: ${cutOffPct}%` : "Live institutional book"}</div>
+        </div>
+        <div class="insight-box ${patGrowthPct != null && Number(patGrowthPct) > 0 ? "" : "crimson"}">
+          <div class="kv-k">PAT CAGR (2Y)</div>
+          <div class="insight-val" style="color:var(--emerald)">${patCagr}</div>
+          <div class="insight-sub">${fy26 ? `FY26 Margin: ${escapeHtml(fy26.margin)}` : "Restated profit"}</div>
+        </div>
+      </section>
+
+      <!-- MODULE 01: Financial Performance Analysis -->
+      <section class="detail-card glass-plane mod-card" id="mod-1">
+        <div class="detail-card-head">
+          <h2><span class="mod-num">01</span>Financial Performance Analysis</h2>
+          <span class="badge badge-indigo">CAGR · Margins · ROE · ROCE</span>
+        </div>
+        <div class="kv-list" style="margin:0 0 14px;grid-template-columns:repeat(4,minmax(0,1fr))">
+          <div class="kv-item"><div class="kv-k">Rev CAGR (FY24–26)</div><div class="kv-v mono">${revCagr}</div></div>
+          <div class="kv-item"><div class="kv-k">EBITDA CAGR (2Y)</div><div class="kv-v mono">${ebitdaCagr}</div></div>
+          <div class="kv-item"><div class="kv-k">ROE / RoNW (FY26)</div><div class="kv-v mono">${escapeHtml(en.ratios?.roeFY26 || "See RHP")}</div></div>
+          <div class="kv-item"><div class="kv-k">ROCE (FY26)</div><div class="kv-v mono">${escapeHtml(en.ratios?.roceFY26 || "See RHP")}</div></div>
+        </div>
+        <div class="detail-grid-2" style="margin-bottom:0;align-items:center">
+          <div>${buildFinancialChart(en.financials)}</div>
+          <div class="table-wrap">
+            <table class="spatial-table" style="min-width:0">
+              <thead><tr><th>Period</th><th>Revenue</th><th>EBITDA</th><th>PAT</th><th>Margin</th></tr></thead>
+              <tbody class="mono">
+                ${en.financials.map((f) => `<tr><td><strong>${escapeHtml(f.period)}</strong></td><td>${f.revenue}</td><td>${f.ebitda != null ? f.ebitda : "—"}</td><td style="color:${f.pat < 0 ? "var(--rose)" : "var(--emerald)"}">${f.pat}</td><td>${escapeHtml(f.margin)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="insight-callout"><strong>Key Insight:</strong> ${escapeHtml(finInsight)}</div>
+        <p class="muted" style="font-size:0.73rem;margin:8px 0 0">${escapeHtml(en.financialNote)}</p>
+      </section>
+
+      <!-- MODULE 02 & 03: Balance Sheet Health + Business Model Analysis -->
       <div class="detail-grid-2">
-        <section class="detail-card glass-plane" style="margin-bottom:0">
-          <div class="detail-card-head"><h2 style="color:var(--emerald)">Strengths / Pros (From RHP)</h2><span class="badge badge-emerald">Disclosed</span></div>
-          ${en.strengths
-            .map((s) => `<div class="bullet-card pro"><div class="bullet-head"><span>${escapeHtml(s.title)}</span></div><div class="bullet-body">${escapeHtml(s.detail)}</div></div>`)
+        <section class="detail-card glass-plane mod-card" id="mod-2" style="margin-bottom:0">
+          <div class="detail-card-head">
+            <h2><span class="mod-num">02</span>Balance Sheet Health</h2>
+            <span class="badge badge-amber">Leverage &amp; Liquidity</span>
+          </div>
+          <div class="kv-list" style="margin-top:0">
+            <div class="kv-item"><div class="kv-k">Debt / Equity</div><div class="kv-v mono">${escapeHtml(en.balanceSheet?.debtToEquity || "See RHP")}</div></div>
+            <div class="kv-item"><div class="kv-k">Total Borrowings</div><div class="kv-v mono">${escapeHtml(en.balanceSheet?.borrowingsCr || "See RHP")}</div></div>
+            <div class="kv-item"><div class="kv-k">Net Worth</div><div class="kv-v mono">${escapeHtml(en.balanceSheet?.netWorthCr || "See RHP")}</div></div>
+            <div class="kv-item"><div class="kv-k">Working Capital</div><div class="kv-v" style="font-size:0.78rem;font-weight:500">${escapeHtml(en.balanceSheet?.workingCapitalNote || "Verify in RHP")}</div></div>
+          </div>
+          <div class="insight-callout"><strong>Balance Sheet Insight:</strong> ${escapeHtml(en.balanceSheet?.insight || "Verify full debt, receivables & inventory schedules inside official RHP.")}</div>
+        </section>
+
+        <section class="detail-card glass-plane mod-card" id="mod-3" style="margin-bottom:0">
+          <div class="detail-card-head">
+            <h2><span class="mod-num">03</span>Business Model Analysis</h2>
+            <span class="badge badge-cyan">${escapeHtml(en.hq)}</span>
+          </div>
+          <p class="secondary" style="margin:0 0 10px;font-size:0.86rem">${escapeHtml(en.businessSummary)}</p>
+          <div class="kv-list" style="margin-top:0">
+            <div class="kv-item"><div class="kv-k">Geography</div><div class="kv-v" style="font-size:0.8rem;font-weight:500">${escapeHtml(en.businessModel?.geography || "See RHP")}</div></div>
+            <div class="kv-item"><div class="kv-k">Supplier Dependency</div><div class="kv-v" style="font-size:0.8rem;font-weight:500">${escapeHtml(en.businessModel?.supplierDependency || "See RHP")}</div></div>
+          </div>
+          <div class="muted" style="font-size:0.76rem;margin-top:10px"><strong>Key Clients:</strong> ${escapeHtml(en.businessModel?.concentration || en.clients?.note || "")}</div>
+          <div class="chip-wrap">
+            ${(en.clients?.named || []).map((cl) => `<span class="client-chip">${escapeHtml(cl)}</span>`).join("")}
+          </div>
+        </section>
+      </div>
+
+      <!-- MODULE 04: IPO Valuation Analysis -->
+      <section class="detail-card glass-plane mod-card" id="mod-4">
+        <div class="detail-card-head">
+          <h2><span class="mod-num">04</span>IPO Valuation Analysis &amp; Pricing Matrix</h2>
+          <span class="badge badge-neutral">Upper Band ₹${priceMax} · Face Value ₹${en.faceValue || 10}</span>
+        </div>
+        <div class="kv-list" style="margin:0 0 14px;grid-template-columns:repeat(4,minmax(0,1fr))">
+          <div class="kv-item"><div class="kv-k">Post-Issue P/E</div><div class="kv-v mono">${en.postIssuePE ? en.postIssuePE + "x" : "See RHP"}</div></div>
+          <div class="kv-item"><div class="kv-k">Implied Market Cap</div><div class="kv-v mono">${en.marketCapCr ? fmtCr(en.marketCapCr) : "See RHP"}</div></div>
+          <div class="kv-item"><div class="kv-k">Disclosed EPS</div><div class="kv-v mono">${en.epsLatest ? "₹" + en.epsLatest : "Check RHP"}</div></div>
+          <div class="kv-item"><div class="kv-k">Price Band</div><div class="kv-v mono">₹${priceMin}–₹${priceMax}</div></div>
+        </div>
+        <p class="muted" style="font-size:0.78rem;margin:0 0 12px">${escapeHtml(en.epsNote || "")}</p>
+        ${
+          lotSize && priceMax
+            ? `
+          <div class="scroll-hint">← Swipe table horizontally →</div>
+          <div class="table-wrap">
+            <table class="spatial-table" style="min-width:540px">
+              <thead><tr><th>Application Tier</th><th>Lots</th><th>Shares</th><th>At Lower Band</th><th>At Upper Band</th></tr></thead>
+              <tbody class="mono">
+                <tr>
+                  <td style="font-family:var(--font-body);font-weight:700">${d.board === "SME" ? "SME Retail Minimum" : "Retail (Min · 1 Lot)"}</td>
+                  <td>${d.symbol === "CONCEPTIA" ? "2" : "1"}</td>
+                  <td>${fmtNum(d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize)}</td>
+                  <td>${fmtRs((d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize) * priceMin)}</td>
+                  <td><strong>${fmtRs((d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize) * priceMax)}</strong></td>
+                </tr>
+                ${
+                  d.board !== "SME"
+                    ? `<tr><td style="font-family:var(--font-body);font-weight:700">Retail (Max ≤ ₹2L)</td><td>${maxRetailLots}</td><td>${fmtNum(maxRetailLots * lotSize)}</td><td>${fmtRs(maxRetailLots * lotSize * priceMin)}</td><td><strong>${fmtRs(maxRetailLots * lotSize * priceMax)}</strong></td></tr>
+                       <tr><td style="font-family:var(--font-body);font-weight:700">sNII / Small HNI (Min)</td><td>${sNiiMinLots}</td><td>${fmtNum(sNiiMinLots * lotSize)}</td><td>${fmtRs(sNiiMinLots * lotSize * priceMin)}</td><td><strong>${fmtRs(sNiiMinLots * lotSize * priceMax)}</strong></td></tr>
+                       <tr><td style="font-family:var(--font-body);font-weight:700">bNII / Big HNI (Min)</td><td>${bNiiMinLots}</td><td>${fmtNum(bNiiMinLots * lotSize)}</td><td>${fmtRs(bNiiMinLots * lotSize * priceMin)}</td><td><strong>${fmtRs(bNiiMinLots * lotSize * priceMax)}</strong></td></tr>`
+                    : ""
+                }
+              </tbody>
+            </table>
+          </div>`
+            : ""
+        }
+      </section>
+
+      <!-- MODULE 05 & 06: Promoter & Governance + Hidden Risk Detection -->
+      <div class="detail-grid-2">
+        <section class="detail-card glass-plane mod-card" id="mod-5" style="margin-bottom:0">
+          <div class="detail-card-head">
+            <h2><span class="mod-num">05</span>Promoter &amp; Governance</h2>
+            <span class="badge badge-indigo">Ownership &amp; Oversight</span>
+          </div>
+          <div class="kv-list" style="margin-top:0">
+            <div class="kv-item"><div class="kv-k">Pre-Issue Holding</div><div class="kv-v mono">${escapeHtml(en.promoter?.preHolding || "See RHP")}</div></div>
+            <div class="kv-item"><div class="kv-k">Post-Issue Holding</div><div class="kv-v mono">${escapeHtml(en.promoter?.postHolding || "See RHP")}</div></div>
+          </div>
+          <p class="secondary" style="font-size:0.83rem;margin:12px 0 6px"><strong>Promoters:</strong> ${escapeHtml(en.promoter?.names || "Verify in RHP")}</p>
+          <p class="muted" style="font-size:0.79rem;margin:0 0 8px">${escapeHtml(en.promoter?.governanceNote || "")}</p>
+          <div class="insight-callout"><strong>RHP Checklist:</strong> ${escapeHtml(en.promoter?.pledgeNote || "Verify pledged shares, related-party transactions, and litigation disclosures inside official RHP.")}</div>
+        </section>
+
+        <section class="detail-card glass-plane mod-card" id="mod-6" style="margin-bottom:0">
+          <div class="detail-card-head">
+            <h2><span class="mod-num">06</span>Hidden Risk Detection</h2>
+            <span class="badge badge-rose">${en.risks.length} Disclosed Risks</span>
+          </div>
+          ${en.risks.map((r) => `<div class="bullet-card con"><div class="bullet-head"><span>${escapeHtml(r.title)}</span></div><div class="bullet-body">${escapeHtml(r.detail)}</div></div>`).join("")}
+        </section>
+      </div>
+
+      <!-- MODULE 07 & 08: Fund Utilization + Peer Benchmarking -->
+      <div class="detail-grid-2">
+        <section class="detail-card glass-plane mod-card" id="mod-7" style="margin-bottom:0">
+          <div class="detail-card-head">
+            <h2><span class="mod-num">07</span>IPO Fund Utilization</h2>
+            <span class="badge badge-emerald">Fresh vs. OFS</span>
+          </div>
+          <div class="split-bar-lg">
+            <div class="fresh-fill" style="width:${freshPct ?? 0}%"></div>
+            <div class="ofs-fill" style="width:${ofsPct ?? 0}%"></div>
+          </div>
+          <div class="split-legend" style="margin-bottom:14px">
+            <span><strong style="color:var(--emerald)">Fresh Issue:</strong> <span class="mono">${fmtCr(freshCr)} (${freshPct ?? 0}%)</span></span>
+            <span><strong style="color:var(--amber)">OFS:</strong> <span class="mono">${fmtCr(ofsCr)} (${ofsPct ?? 0}%)</span></span>
+          </div>
+          ${(en.objects || [])
+            .map((o) => {
+              const share = freshCr > 0 ? Math.min(100, Math.round((o.amountCr / freshCr) * 100)) : 100;
+              return `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(o.label)}</span><strong class="mono">₹${o.amountCr} Cr</strong></div><div class="bar-track"><div class="bar-fill" style="width:${share}%;background:${freshCr === 0 ? "var(--gold)" : "var(--emerald-deep)"}"></div></div><div class="muted" style="font-size:0.72rem;margin-top:2px">${escapeHtml(o.note || "")}</div></div>`;
+            })
             .join("")}
         </section>
-        <section class="detail-card glass-plane" style="margin-bottom:0">
-          <div class="detail-card-head"><h2 style="color:var(--rose)">Risk Factors / Cons (From RHP)</h2><span class="badge badge-rose">Disclosed</span></div>
-          ${en.risks
-            .map((r) => `<div class="bullet-card con"><div class="bullet-head"><span>${escapeHtml(r.title)}</span></div><div class="bullet-body">${escapeHtml(r.detail)}</div></div>`)
-            .join("")}
+
+        <section class="detail-card glass-plane mod-card" id="mod-8" style="margin-bottom:0">
+          <div class="detail-card-head">
+            <h2><span class="mod-num">08</span>Peer Benchmarking</h2>
+            <span class="badge badge-cyan">Listed Competitors</span>
+          </div>
+          <div class="scroll-hint">← Swipe table horizontally →</div>
+          <div class="table-wrap">
+            <table class="spatial-table" style="min-width:0">
+              <thead><tr><th>Company</th><th>P/E</th><th>Notes</th></tr></thead>
+              <tbody>
+                ${(en.peers || [])
+                  .map((p) => `<tr style="${p.isSelf ? "background:var(--brand-soft)" : ""}"><td><strong>${escapeHtml(p.name)}</strong></td><td class="mono">${escapeHtml(p.pe)}</td><td class="muted" style="font-size:0.75rem">${escapeHtml(p.note)}</td></tr>`)
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="font-size:0.72rem;margin:10px 0 0">Neutral peer listing from RHP filings — verify exact latest P/B, EV/EBITDA, and margins against current exchange disclosures.</p>
         </section>
-      </div>`
+      </div>
+
+      <!-- MODULE 09: Earnings Quality -->
+      <section class="detail-card glass-plane mod-card" id="mod-9">
+        <div class="detail-card-head">
+          <h2><span class="mod-num">09</span>Earnings Quality (PAT vs. Cash Flow)</h2>
+          <span class="badge badge-amber">Cash Conversion Check</span>
+        </div>
+        <div class="kv-list" style="margin-top:0;grid-template-columns:1fr">
+          <div class="kv-item"><div class="kv-k">Operating Cash Flow Signal</div><div class="kv-v" style="font-size:0.84rem;font-weight:500">${escapeHtml(en.earningsQuality?.cashFlowFlag || "Verify in official RHP")}</div></div>
+          <div class="kv-item"><div class="kv-k">Margin Trajectory</div><div class="kv-v" style="font-size:0.84rem;font-weight:500">${escapeHtml(en.earningsQuality?.marginTrend || "—")}</div></div>
+          <div class="kv-item"><div class="kv-k">Seasonality / One-Off Watch</div><div class="kv-v" style="font-size:0.84rem;font-weight:500">${escapeHtml(en.earningsQuality?.exceptionalNote || "—")}</div></div>
+        </div>
+      </section>
+
+      <!-- MODULE 10: Overall IPO Assessment (SWOT + What to Monitor) -->
+      <section class="detail-card glass-plane mod-card" id="mod-10" style="border-top:3px solid var(--gold)">
+        <div class="detail-card-head">
+          <h2><span class="mod-num">10</span>Overall IPO Assessment (SWOT &amp; Monitoring)</h2>
+          <span class="badge badge-neutral">Factual Summary · No Apply/Avoid Call</span>
+        </div>
+        <div class="swot-grid">
+          <div class="swot-box swot-s"><h4>Strengths</h4><ul>${(en.swot?.strengths || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>
+          <div class="swot-box swot-w"><h4>Weaknesses</h4><ul>${(en.swot?.weaknesses || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>
+          <div class="swot-box swot-o"><h4>Opportunities</h4><ul>${(en.swot?.opportunities || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>
+          <div class="swot-box swot-t"><h4>Threats</h4><ul>${(en.swot?.threats || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="kv-k" style="margin-bottom:6px">Key Things Investors Should Monitor</div>
+          <ul class="monitor-list">${(en.monitor || []).map((m) => `<li>${escapeHtml(m)}</li>`).join("")}</ul>
+        </div>
+      </section>`
         : ""
     }
 
@@ -639,78 +838,17 @@ function renderDetail() {
           <span class="badge badge-amber">Pure Math: 1 ÷ Retail Times</span>
         </div>
         <div class="calc-output-box" style="margin-top:0">
-          <div>
-            <div class="kv-k">Live Retail Subscription</div>
-            <div class="kv-v mono" style="font-size:1.35rem;color:var(--brand-bright)">${retailTimes.toFixed(2)}x</div>
-          </div>
-          <div>
-            <div class="kv-k">Approx. Chance / PAN</div>
-            <div class="kv-v mono" style="font-size:1.35rem;color:var(--emerald)">${allotmentPct}%</div>
-          </div>
-          <div>
-            <div class="kv-k">Estimated Lottery Odds</div>
-            <div class="kv-v mono" style="font-size:1.35rem;color:var(--orchid)">~1 in ${oneInN}</div>
-          </div>
+          <div><div class="kv-k">Live Retail Sub.</div><div class="kv-v mono" style="font-size:1.35rem;color:var(--brand-bright)">${retailTimes.toFixed(2)}x</div></div>
+          <div><div class="kv-k">Approx. Chance / PAN</div><div class="kv-v mono" style="font-size:1.35rem;color:var(--emerald)">${allotmentPct}%</div></div>
+          <div><div class="kv-k">Estimated Lottery Odds</div><div class="kv-v mono" style="font-size:1.35rem;color:var(--orchid)">~1 in ${oneInN}</div></div>
         </div>
-        <p class="muted" style="font-size:0.74rem;margin:10px 0 0">Objective ratio calculated from live NSE retail share demand only (actual lottery uses valid UPI applications, not raw share multiples). No Apply/Avoid or listing-price forecast.</p>
+        <p class="muted" style="font-size:0.74rem;margin:10px 0 0">Objective ratio calculated from live NSE retail share demand only. No Apply/Avoid or listing-price forecast.</p>
       </section>`
         : ""
     }
 
-    ${
-      lotSize && priceMax
-        ? `
-      <section class="detail-card glass-plane">
-        <div class="detail-card-head">
-          <h2>Official Issue Pricing &amp; Category Lot Matrix</h2>
-          <span class="badge badge-neutral">Lower Band ₹${priceMin} · Upper Band ₹${priceMax}</span>
-        </div>
-        <div class="scroll-hint">← Swipe table horizontally →</div>
-        <div class="table-wrap">
-          <table class="spatial-table" style="min-width:560px">
-            <thead><tr><th>Application Tier</th><th>Lots</th><th>Shares</th><th>At Lower Band</th><th>At Upper Band</th></tr></thead>
-            <tbody class="mono">
-              <tr>
-                <td style="font-family:var(--font-body);font-weight:700">${d.board === "SME" ? "SME Retail Minimum" : "Retail (Min · 1 Lot)"}</td>
-                <td>${d.board === "SME" && d.symbol === "CONCEPTIA" ? "2" : "1"}</td>
-                <td>${fmtNum(d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize)}</td>
-                <td>${fmtRs((d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize) * priceMin)}</td>
-                <td><strong>${fmtRs((d.symbol === "CONCEPTIA" ? lotSize * 2 : lotSize) * priceMax)}</strong></td>
-              </tr>
-              ${
-                d.board !== "SME"
-                  ? `<tr>
-                      <td style="font-family:var(--font-body);font-weight:700">Retail (Max ≤ ₹2 Lakh)</td>
-                      <td>${maxRetailLots}</td>
-                      <td>${fmtNum(maxRetailLots * lotSize)}</td>
-                      <td>${fmtRs(maxRetailLots * lotSize * priceMin)}</td>
-                      <td><strong>${fmtRs(maxRetailLots * lotSize * priceMax)}</strong></td>
-                    </tr>
-                    <tr>
-                      <td style="font-family:var(--font-body);font-weight:700">sNII / Small HNI (Min)</td>
-                      <td>${sNiiMinLots}</td>
-                      <td>${fmtNum(sNiiMinLots * lotSize)}</td>
-                      <td>${fmtRs(sNiiMinLots * lotSize * priceMin)}</td>
-                      <td><strong>${fmtRs(sNiiMinLots * lotSize * priceMax)}</strong></td>
-                    </tr>
-                    <tr>
-                      <td style="font-family:var(--font-body);font-weight:700">bNII / Big HNI (Min)</td>
-                      <td>${bNiiMinLots}</td>
-                      <td>${fmtNum(bNiiMinLots * lotSize)}</td>
-                      <td>${fmtRs(bNiiMinLots * lotSize * priceMin)}</td>
-                      <td><strong>${fmtRs(bNiiMinLots * lotSize * priceMax)}</strong></td>
-                    </tr>`
-                  : ""
-              }
-            </tbody>
-          </table>
-        </div>
-        <p class="muted" style="font-size:0.74rem;margin:10px 0 0">Pricing shown strictly as official issue bands — ArthaLens omits unofficial GMP and predicted listing prices in line with SEBI's Nov/Dec 2026 advisories.</p>
-      </section>`
-        : ""
-    }
-
-    <!-- Official Documents Strip (REAL FULL FILINGS — Zero 6-page demo PDFs!) -->
+    <!-- Official Documents Strip -->
+    <section class="detail-card glass-plane" id="mod-sub">
     <section class="detail-card glass-plane">
       <div class="detail-card-head">
         <h2>Official Full Offer Documents &amp; RHP Filings</h2>
@@ -844,64 +982,24 @@ function renderDetail() {
     }
 
     ${
-      en
-        ? `
-      <section class="detail-card glass-plane">
-        <div class="detail-card-head">
-          <h2>Company History, Business &amp; Key Clients (From RHP)</h2>
-          <span class="badge badge-neutral">${escapeHtml(en.hq)}${en.incorporated && en.incorporated !== "N/A (see RHP)" ? ` · Est. ${escapeHtml(en.incorporated)}` : ""}</span>
-        </div>
-        <p class="secondary" style="margin:0 0 14px;font-size:0.92rem">${escapeHtml(en.businessSummary)}</p>
-        <p class="muted" style="margin:0 0 10px;font-size:0.82rem">${escapeHtml(en.clients?.note || "")}</p>
-        <div class="chip-wrap">
-          ${(en.clients?.named || []).map((cl) => `<span class="client-chip">${escapeHtml(cl)}</span>`).join("")}
-        </div>
-      </section>
-
-      <section class="detail-card glass-plane">
-        <div class="detail-card-head">
-          <h2>Restated Financials (₹ Crores)</h2>
-          <span class="badge badge-indigo">Public Filing Summary</span>
-        </div>
-        <div class="detail-grid-2" style="margin-bottom:0;align-items:center">
-          <div>${buildFinancialChart(en.financials)}</div>
-          <div class="table-wrap">
-            <table class="spatial-table" style="min-width:0">
-              <thead><tr><th>Period</th><th>Revenue</th><th>EBITDA</th><th>PAT</th><th>Margin</th></tr></thead>
-              <tbody class="mono">
-                ${en.financials
-                  .map(
-                    (f) => `<tr>
-                    <td><strong>${escapeHtml(f.period)}</strong></td>
-                    <td>${f.revenue}</td>
-                    <td>${f.ebitda != null ? f.ebitda : "—"}</td>
-                    <td style="color:${f.pat < 0 ? "var(--rose)" : "var(--emerald)"}">${f.pat}</td>
-                    <td>${escapeHtml(f.margin)}</td>
-                  </tr>`
-                  )
-                  .join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <p class="muted" style="font-size:0.74rem;margin:10px 0 0">${escapeHtml(en.financialNote)}</p>
-      </section>`
-        : d.isPipeline
+      !en && d.isPipeline
         ? `
       <section class="detail-card glass-plane">
         <div class="detail-card-head"><h2>Upcoming SEBI DRHP Pipeline Entry</h2><span class="badge badge-amber">${escapeHtml(d.stage)}</span></div>
         <p class="secondary" style="margin:0;font-size:0.9rem">
-          This company has filed draft paperwork (DRHP) with SEBI or is on the 2027 IPO watchlist. Final price band, lot size, and live bidding dates appear automatically in the <strong>Open</strong> tab once NSE activates bidding and the full RHP is registered.
+          This company has filed draft paperwork (DRHP) with SEBI or is on the 2027 IPO watchlist. All 10 analytical modules populate automatically once final RHP disclosures and NSE bidding open.
         </p>
       </section>`
-        : `
+        : !en
+        ? `
       <section class="detail-card glass-plane">
         <div class="detail-card-head"><h2>Instant RHP Summary for ${escapeHtml(d.name)}</h2><span class="badge badge-cyan">RHP Intelligence</span></div>
         <p class="secondary" style="margin:0 0 12px;font-size:0.88rem">
-          Open the official full RHP from the links above, or jump straight to the <strong>RHP Reader</strong> to view structured Pros, Risks, Clients, and Financials across active issues.
+          Open the official full RHP from the links above, or jump straight to the <strong>RHP Reader</strong> to analyze uploaded filings across all 10 categories.
         </p>
         <button class="btn btn-primary btn-sm" data-nav="reader">Open RHP Reader →</button>
       </section>`
+        : ""
     }
   `;
 
@@ -1337,11 +1435,6 @@ document.querySelectorAll(".topbar [data-nav], .footer-shell [data-nav]").forEac
 document.getElementById("themeToggleBtn").addEventListener("click", () => {
   state.theme = state.theme === "dark" ? "light" : "dark";
   applyThemeAndLang();
-});
-
-document.getElementById("langToggleBtn").addEventListener("click", () => {
-  state.lang = state.lang === "hi" ? "en" : "hi";
-  render();
 });
 
 document.getElementById("forceSyncBtn").addEventListener("click", async () => {

@@ -11,20 +11,64 @@
     "priceMax": 106,
     "lotSize": 141,
     "faceValue": 5,
+    "marketCapCr": 2303.40,
+    "postIssuePE": 26.04,
+    "epsLatest": 1.53,
+    "epsNote": "FY26 EPS ₹1.53; H1 FY27 ₹2.34 (not annualized); P/E ~26.04x on annualized H1 FY27 basis",
     "allotmentDate": "31 Dec 2026",
     "refundDate": "1 Jan 2027",
     "listingDate": "4 Jan 2027",
     "registrarUrl": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
     "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
-    "businessSummary": "Incorporated in 1971 in Jaipur, Oswal Cables Limited is an integrated manufacturer of power cables, high-voltage conductors (AAC, ACSR up to 765 kV), aerial bunched cables, solar DC cables, railway signalling cables, and EPC turnkey transmission services. Plants operate across Jaipur (Bagru & Mahindra World City) and Medak (Telangana).",
+    "businessSummary": "Incorporated in 1971 in Jaipur, Oswal Cables Limited is an integrated manufacturer of power cables, high-voltage conductors (AAC, ACSR up to 765 kV), aerial bunched cables, solar DC cables, railway signalling cables, and EPC turnkey transmission services across plants in Jaipur (Bagru & Mahindra World City) and Medak (Telangana).",
+    "businessModel": {
+      "revenueSources": ["High-voltage Conductors (up to 765 kV)", "LV/MV Power, Solar DC & Signalling Cables", "Turnkey EPC Transmission & Substation Services"],
+      "geography": "Pan-India utilities & IPPs plus multi-continent exports",
+      "concentration": "Diversified base of 200+ customers with 3–11 year relationships",
+      "supplierDependency": "High exposure to aluminum and copper raw-material price swings"
+    },
     "clients": {
-      "note": "Diversified base of 200+ customers across state power utilities, IPPs, railways, and EPC contractors (3–11 year relationships).",
-      "named": [
-        "KEC International Limited",
-        "Amara Raja Power Systems Limited",
-        "Texmaco Rail & Engineering",
-        "State Power Transmission Utilities (incl. Gujarat)"
-      ]
+      "note": "Diversified base of 200+ customers across state power utilities, IPPs, railways, and EPC contractors.",
+      "named": ["KEC International Limited", "Amara Raja Power Systems Limited", "Texmaco Rail & Engineering", "State Power Transmission Utilities (incl. Gujarat)"]
+    },
+    "balanceSheet": {
+      "debtToEquity": "1.73x (H1 FY27) · 1.70x (FY26)",
+      "borrowingsCr": "₹314.13 Cr (Sep 2026)",
+      "netWorthCr": "₹181.77 Cr (H1 FY27) · ₹137.45 Cr (FY26)",
+      "workingCapitalNote": "Working-capital intensive manufacturing; historical trade-receivable collection delays from utility & EPC buyers.",
+      "insight": "Leverage is elevated at ~1.73x D/E; the proposed ₹48 Cr debt repayment from fresh proceeds targets lower interest burden."
+    },
+    "ratios": {
+      "roeFY26": "21.05%",
+      "roeLatest": "24.33% (H1 FY27)",
+      "roceFY26": "15.27%",
+      "roceLatest": "13.53% (H1 FY27)",
+      "ronw": "21.05% (FY26)"
+    },
+    "promoter": {
+      "names": "Puneet Talera, Gaurav Talera & Promoter Group",
+      "preHolding": "93.00%",
+      "postHolding": "75.04%",
+      "pledgeNote": "Verify exact pledge & related-party schedule inside full official RHP.",
+      "governanceNote": "55-year operating track record; post-issue promoter stake remains high at ~75%."
+    },
+    "objects": [
+      { "label": "Capex — Cable Plant Unit-II (Mahindra World City, Jaipur)", "amountCr": 178.74, "note": "Incl. bridge-loan repayment for expansion" },
+      { "label": "Debt Repayment / Pre-payment", "amountCr": 48.00, "note": "Reduces existing borrowings & interest cost" },
+      { "label": "General Corporate Purposes & Issue Expenses", "amountCr": 73.26, "note": "Balance of ₹300 Cr fresh issue (approx.)" }
+    ],
+    "peers": [
+      { "name": "Oswal Cables (Upper Band)*", "isSelf": true, "pe": "26.04x", "note": "Mcap ₹2,303.40 Cr · FY26 RoNW 21.05%" },
+      { "name": "Dynamic Cables Ltd", "isSelf": false, "pe": "Check RHP", "note": "Listed peer in cables & conductors" },
+      { "name": "Diamond Power Infrastructure", "isSelf": false, "pe": "Check RHP", "note": "Listed T&D cables peer" },
+      { "name": "Universal Cables Ltd", "isSelf": false, "pe": "Check RHP", "note": "Listed power cables peer" },
+      { "name": "KEI Industries Ltd", "isSelf": false, "pe": "Check RHP", "note": "Large-cap cables peer" },
+      { "name": "Apar Industries Ltd", "isSelf": false, "pe": "Check RHP", "note": "Conductors & specialty oils peer" }
+    ],
+    "earningsQuality": {
+      "cashFlowFlag": "Verify full FY24–H1 FY27 operating cash flow table inside official RHP PDF.",
+      "marginTrend": "PAT margin compressed FY24 (5.30%) → FY26 (4.62%), then surged to 6.73% in H1 FY27.",
+      "exceptionalNote": "H1 FY27 revenue (₹646.84 Cr) and PAT (₹44.23 Cr) surpassed full-year FY26 — assess sustainability of the H1 surge vs. annual historical norms."
     },
     "financials": [
       { "period": "FY24", "revenue": 487.75, "ebitda": 34.28, "pat": 26.74, "margin": "5.30%", "eps": "₹1.41" },
@@ -37,18 +81,30 @@
       { "title": "55-Year Operating Track Record (Since 1971)", "detail": "Long-standing engineering experience with CPRI/ERDA testing approvals creating high qualification barriers (6–12 month approval cycles)." },
       { "title": "Ultra-High Voltage Range (Up to 765 kV)", "detail": "Over 1,000 product variants covering conductors, LV/MV power cables, solar DC cables, railway signalling, and EPC projects." },
       { "title": "Diversified 200+ Institutional Clientele", "detail": "Supplies to KEC International, Amara Raja Power Systems, Texmaco Rail, and state transmission utilities with 3–11 year relationships." },
-      { "title": "Strong Fresh Issue Share (69%)", "detail": "₹300 Cr of the ₹435 Cr issue is Fresh Issue proceeds directed to the company; ₹135 Cr is Offer for Sale (OFS)." }
+      { "title": "Strong Fresh Issue Share (69%)", "detail": "₹300 Cr of the ₹435 Cr issue is Fresh Issue proceeds directed to expansion (₹178.74 Cr) and debt repayment (₹48 Cr)." }
     ],
     "risks": [
       { "title": "Jaipur Unit-I Manufacturing Concentration", "detail": "Significant output relies on the Jaipur Unit-I facility; local disruptions could materially impact deliveries." },
-      { "title": "Trade Receivable & Working Capital Intensity", "detail": "Historically faces collection cycles from utilities and EPC clients; delays can strain operating cash flows." },
-      { "title": "Raw Material Volatility (Aluminum & Copper)", "detail": "Sharp metal price moves can squeeze margins if contracts do not fully pass through price variation." },
-      { "title": "Power T&D Sector Dependence & Borrowings", "detail": "Revenue heavily tracks transmission capex cycles; interest-rate shifts and contingent liabilities remain key sensitivities." }
+      { "title": "Elevated Leverage (1.73x D/E) & Borrowing Costs", "detail": "Total borrowings of ₹314.13 Cr (Sep 2026) expose profitability to interest-rate movements." },
+      { "title": "Trade Receivable & Working Capital Intensity", "detail": "Historical collection delays from utility and EPC clients can strain operating cash flows." },
+      { "title": "Raw Material Volatility (Aluminum & Copper)", "detail": "Sharp metal price moves can squeeze margins if contracts do not fully pass through price variation." }
+    ],
+    "swot": {
+      "strengths": ["55-year pedigree & CPRI/ERDA qualification moat", "1,000+ variants up to 765 kV", "200+ clients with 3–11 yr stickiness", "69% fresh issue funding Unit-II capex"],
+      "weaknesses": ["High D/E ratio (1.73x as of Sep 2026)", "Modest 4.6–5.3% historical FY24–FY26 PAT margin", "Jaipur Unit-I plant dependency"],
+      "opportunities": ["National grid modernization & renewable transmission capex", "Unit-II capacity expansion at Mahindra World City", "Export growth across power infrastructure markets"],
+      "threats": ["Aluminum & copper price volatility", "Utility receivable delays / working-capital strain", "Competition from large-cap peers (KEI, Apar, Dynamic)"]
+    },
+    "monitor": [
+      "Sustainability of H1 FY27 revenue/margin surge vs. FY26 levels",
+      "Reduction in total borrowings (₹314.13 Cr) post ₹48 Cr repayment",
+      "Timely commissioning of Jaipur Unit-II capex (₹178.74 Cr)",
+      "Receivable days & operating cash flow conversion quarterly"
     ]
   },
   "SFIL": {
     "sector": "Agri-Commodity Processing & Rice Exports",
-    "incorporated": "N/A (see RHP)",
+    "incorporated": "Check RHP",
     "hq": "India (Greta Group)",
     "issueSizeCr": 150.43,
     "freshCr": 120.79,
@@ -57,15 +113,61 @@
     "priceMax": 57,
     "lotSize": 260,
     "faceValue": 10,
+    "marketCapCr": 599.64,
+    "postIssuePE": 18.54,
+    "epsLatest": null,
+    "epsNote": "Post-issue P/E reported ~10.90x–18.54x depending on FY26 vs. annualized Q1 FY27 earnings basis.",
     "allotmentDate": "31 Dec 2026",
     "refundDate": "1 Jan 2027",
     "listingDate": "4 Jan 2027",
     "registrarUrl": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
     "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
     "businessSummary": "Shriram Food Industry Limited (part of the Greta Group) is a B2B export-focused agri-commodity company primarily engaged in rice processing and international agri exports.",
+    "businessModel": {
+      "revenueSources": ["B2B Rice Processing & Bulk Commodity Exports", "International Agri Distribution"],
+      "geography": "Export-focused international markets",
+      "concentration": "Check official RHP for exact top-5 / top-10 export buyer concentration",
+      "supplierDependency": "Paddy / agricultural raw material availability and monsoon cycles"
+    },
     "clients": {
-      "note": "B2B export-driven customer base — refer to official RHP for full top-10 concentration schedule.",
+      "note": "B2B export-driven customer base — verify exact top-10 buyer % inside official RHP.",
       "named": ["International B2B Agri Distributors", "Export Importers (Check RHP)"]
+    },
+    "balanceSheet": {
+      "debtToEquity": "1.33x (Q1 FY27) · 0.92x (FY26)",
+      "borrowingsCr": "₹326.07 Cr (pre-IPO)",
+      "netWorthCr": "Verify exact line item in RHP",
+      "workingCapitalNote": "Seasonal paddy procurement lifts interim borrowings (D/E rose from 0.92x to 1.33x in Q1 FY27).",
+      "insight": "₹70 Cr of the ₹120.79 Cr fresh issue directly repays borrowings (~21% of pre-IPO debt)."
+    },
+    "ratios": {
+      "roeFY26": "20.02% (FY25: 34.39%)",
+      "roeLatest": "7.46% (Q1 FY27, non-ann.)",
+      "roceFY26": "15.11% (FY25: 28.14%)",
+      "roceLatest": "5.45% (Q1 FY27, non-ann.)",
+      "ronw": "20.02% (FY26)"
+    },
+    "promoter": {
+      "names": "Greta Group Promoters (Verify full list in RHP)",
+      "preHolding": "93.45%",
+      "postHolding": "~69.67%–74.90%",
+      "pledgeNote": "Verify exact pledge & related-party schedule inside full official RHP.",
+      "governanceNote": "Substantial promoter skin-in-the-game retained post issue."
+    },
+    "objects": [
+      { "label": "Repayment / Pre-payment of Bank Borrowings", "amountCr": 70.00, "note": "58% of fresh issue aimed at deleveraging" },
+      { "label": "General Corporate Purposes & Issue Expenses", "amountCr": 50.79, "note": "Balance of ₹120.79 Cr fresh issue (approx.)" }
+    ],
+    "peers": [
+      { "name": "Shriram Food (Upper Band)*", "isSelf": true, "pe": "10.9x–18.5x", "note": "Mcap ₹599.64 Cr · FY26 RoE 20.02%" },
+      { "name": "GRM Overseas Ltd", "isSelf": false, "pe": "Check RHP", "note": "Listed rice exports peer" },
+      { "name": "Chaman Lal Setia Exports", "isSelf": false, "pe": "Check RHP", "note": "Listed basmati exporter peer" },
+      { "name": "Sarveshwar Foods Ltd", "isSelf": false, "pe": "Check RHP", "note": "Listed agri-food peer" }
+    ],
+    "earningsQuality": {
+      "cashFlowFlag": "Verify operating cash flow vs. inventory build-up in full RHP PDF.",
+      "marginTrend": "Thin commodity-processing PAT margins: 2.15% (FY24) → 3.12% (FY25) → 2.35% (FY26) → 2.71% (Q1 FY27).",
+      "exceptionalNote": "Revenue stayed flat in FY26 (₹1,375.62 Cr vs ₹1,370.71 Cr FY25) while PAT dipped 24% — watch freight & paddy cost spreads."
     },
     "financials": [
       { "period": "FY24", "revenue": 674.07, "ebitda": null, "pat": 14.48, "margin": "2.15%", "eps": "—" },
@@ -73,19 +175,33 @@
       { "period": "FY26", "revenue": 1375.62, "ebitda": null, "pat": 32.35, "margin": "2.35%", "eps": "—" },
       { "period": "Q1 FY27 (3M)", "revenue": 508.22, "ebitda": null, "pat": 13.76, "margin": "2.71%", "eps": "—" }
     ],
-    "financialNote": "Total Income & PAT restated (₹ Cr) per RHP summaries. Verify EBITDA & exact EPS directly inside official NSE RHP archive.",
+    "financialNote": "Total Income & PAT restated (₹ Cr) per RHP summaries. Verify EBITDA & EPS inside official NSE RHP archive.",
     "strengths": [
-      { "title": "80.3% Fresh Issue Component", "detail": "₹120.79 Cr of the ₹150.43 Cr issue enters the business; only ₹29.64 Cr is Offer for Sale." },
-      { "title": "Scaled Export Revenue Base", "detail": "Total income doubled from ₹674.07 Cr (FY24) to ₹1,375.62 Cr (FY26), with ₹508.22 Cr in Q1 FY27." }
+      { "title": "80.3% Fresh Issue Component", "detail": "₹120.79 Cr enters the business; ₹70 Cr earmarked directly for debt reduction." },
+      { "title": "Scaled Export Revenue Base", "detail": "Total income doubled from ₹674.07 Cr (FY24) to ₹1,375.62 Cr (FY26), with ₹508.22 Cr in Q1 FY27." },
+      { "title": "Aligned Peer Valuation Range", "detail": "Post-issue P/E (~10.9x–18.5x depending on earnings basis) sits broadly near small/mid-cap agri exporters." }
     ],
     "risks": [
-      { "title": "Thin Commodity Trading Margins", "detail": "PAT margin stood between 2.15% and 3.12% across FY24–FY26; small swings in paddy or freight costs affect profitability." },
-      { "title": "Agri Export Policy & FX Exposure", "detail": "Government rice export duties/bans and currency swings directly impact international shipments." }
+      { "title": "Thin Commodity Margins (2.15%–3.12%)", "detail": "Small shifts in paddy procurement, ocean freight, or export realization sharply alter PAT." },
+      { "title": "Declining Return Ratios (FY25 → FY26)", "detail": "ROE fell from 34.39% to 20.02%; ROCE declined from 28.14% to 15.11%." },
+      { "title": "Agri Export Policy & FX Exposure", "detail": "Government rice export duties, minimum export prices, or bans directly affect international shipments." }
+    ],
+    "swot": {
+      "strengths": ["80.3% fresh issue with ₹70 Cr debt repayment", "2x revenue scale-up from FY24 to FY26", "Q1 FY27 run-rate ₹508.22 Cr"],
+      "weaknesses": ["Thin 2.35% FY26 PAT margin", "ROE/ROCE moderated from FY25 peak", "Pre-IPO borrowings ₹326.07 Cr"],
+      "opportunities": ["Deleveraging reduces interest expense", "Global demand for Indian rice varieties"],
+      "threats": ["Export duty / policy restrictions", "Paddy price & monsoon swings", "Ocean freight & FX volatility"]
+    },
+    "monitor": [
+      "Execution of ₹70 Cr debt repayment & resulting interest savings",
+      "PAT margin staying above 2.5%–3.0%",
+      "Government rice export policy changes & FX rates",
+      "Inventory & seasonal working-capital borrowing levels"
     ]
   },
   "TRANSLINE": {
     "sector": "Video Surveillance, Biometrics & AI Software",
-    "incorporated": "N/A (see RHP)",
+    "incorporated": "Check RHP",
     "hq": "India",
     "issueSizeCr": 429.07,
     "freshCr": 0,
@@ -94,35 +210,94 @@
     "priceMax": 265,
     "lotSize": 56,
     "faceValue": 10,
+    "marketCapCr": null,
+    "postIssuePE": 33.80,
+    "epsLatest": 7.84,
+    "epsNote": "Diluted FY26 EPS ₹7.84 → ~33.8x P/E at upper band ₹265 (some sources quote up to ~47x post-issue/other basis).",
     "allotmentDate": "31 Dec 2026",
     "refundDate": "1 Jan 2027",
     "listingDate": "4 Jan 2027",
     "registrarUrl": "https://ris.kfintech.com/ipostatus/",
     "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
-    "businessSummary": "Transline Technologies Limited provides video surveillance solutions, biometric authentication platforms, and AI-driven enterprise software products.",
+    "businessSummary": "Transline Technologies Limited provides video surveillance solutions, biometric authentication platforms, and AI-driven enterprise software products across government and institutional deployments.",
+    "businessModel": {
+      "revenueSources": ["Video Surveillance Systems & Solutions", "Biometric Authentication Platforms", "AI-Driven Software & Enterprise Contracts"],
+      "geography": "Primarily domestic institutional & government deployments",
+      "concentration": "Check official RHP for exact government tender % & top-10 customer concentration",
+      "supplierDependency": "Hardware/camera module & software implementation cycles"
+    },
     "clients": {
       "note": "Government, institutional, and enterprise surveillance/biometric customers — verify exact concentration inside official RHP.",
-      "named": ["Institutional & Enterprise Deployments (Check RHP)"]
+      "named": ["Government & PSU Deployments (Check RHP)", "Enterprise Security Clients"]
+    },
+    "balanceSheet": {
+      "debtToEquity": "0.46x (Q1 FY27) · 0.44x (FY26)",
+      "borrowingsCr": "₹110.71 Cr (FY26)",
+      "netWorthCr": "Verify exact line item in RHP",
+      "workingCapitalNote": "High net working-capital days with upfront project execution costs and extended collection cycles.",
+      "insight": "Moderate debt (0.44x–0.46x D/E), but because the IPO is 100% OFS, NO fresh cash enters the balance sheet."
+    },
+    "ratios": {
+      "roeFY26": "32.87% (FY25: 36.86%, FY24: 62.36%)",
+      "roeLatest": "Check Q1 FY27 annualized",
+      "roceFY26": "46.99% (FY25: 53.37%, FY24: 76.62%)",
+      "roceLatest": "Verify in RHP",
+      "ronw": "32.87% (FY26)"
+    },
+    "promoter": {
+      "names": "Promoter & Promoter Group (Check full RHP)",
+      "preHolding": "70.81%",
+      "postHolding": "52.81%",
+      "pledgeNote": "Verify exact pledge & related-party transactions inside full official RHP.",
+      "governanceNote": "Promoter stake drops 18 percentage points solely via the ₹429.07 Cr Offer for Sale."
+    },
+    "objects": [
+      { "label": "100% Offer for Sale (Selling Shareholders)", "amountCr": 429.07, "note": "Company receives ₹0 net proceeds from this IPO" }
+    ],
+    "peers": [
+      { "name": "Transline Tech (Upper Band)*", "isSelf": true, "pe": "33.8x–47x", "note": "FY26 RoE 32.87% · ROCE 46.99%" },
+      { "name": "Allied Digital Services Ltd", "isSelf": false, "pe": "~16.4x", "note": "Listed IT / security solutions peer" },
+      { "name": "Nelco Limited", "isSelf": false, "pe": "300x+", "note": "High-multiple niche connectivity peer" },
+      { "name": "Orient Technologies Ltd", "isSelf": false, "pe": "Check RHP", "note": "Listed enterprise IT peer" }
+    ],
+    "earningsQuality": {
+      "cashFlowFlag": "RED FLAG IN RHP: Negative operating cash flows reported across multiple fiscal periods despite positive net profits.",
+      "marginTrend": "Strong annual PAT margin (12.99%–15.67% in FY24–FY26), followed by Q1 FY27 net loss (-₹2.27 Cr on ₹47.30 Cr income).",
+      "exceptionalNote": "Profit-vs-cash-flow gap is driven by working-capital lockup and extended institutional receivable cycles."
     },
     "financials": [
       { "period": "FY24", "revenue": 226.34, "ebitda": null, "pat": 35.47, "margin": "15.67%", "eps": "—" },
       { "period": "FY25", "revenue": 371.91, "ebitda": null, "pat": 48.33, "margin": "12.99%", "eps": "—" },
-      { "period": "FY26", "revenue": 489.80, "ebitda": null, "pat": 70.28, "margin": "14.35%", "eps": "—" },
+      { "period": "FY26", "revenue": 489.80, "ebitda": null, "pat": 70.28, "margin": "14.35%", "eps": "₹7.84" },
       { "period": "Q1 FY27 (3M)", "revenue": 47.30, "ebitda": null, "pat": -2.27, "margin": "-4.80%", "eps": "—" }
     ],
-    "financialNote": "Total Income & PAT restated (₹ Cr). Notice Q1 FY27 seasonality / net loss of ₹2.27 Cr — verify inside full official RHP.",
+    "financialNote": "Total Income & PAT restated (₹ Cr). Notice negative operating cash flow history & Q1 FY27 loss inside official RHP.",
     "strengths": [
-      { "title": "Strong FY24–FY26 Scale & Margins", "detail": "Annual total income rose from ₹226.34 Cr (FY24) to ₹489.80 Cr (FY26), with PAT reaching ₹70.28 Cr." },
-      { "title": "Biometrics & AI Surveillance Tailwinds", "detail": "Operates in digital identity, security surveillance, and enterprise AI automation." }
+      { "title": "Strong Historical Return Ratios", "detail": "FY26 ROE of 32.87% and ROCE of 46.99% with double-digit annual PAT margins (14.35%)." },
+      { "title": "Consistent FY24–FY26 Top-Line Growth", "detail": "Total income grew more than 2x from ₹226.34 Cr (FY24) to ₹489.80 Cr (FY26)." }
     ],
     "risks": [
-      { "title": "100% Offer for Sale (Zero Fresh Capital)", "detail": "Entire ₹429.07 Cr issue is sold by existing shareholders/promoters; the company receives ₹0 proceeds." },
-      { "title": "Q1 FY27 Revenue Dip & Net Loss", "detail": "Q1 FY27 (ended June 2026) posted ₹47.30 Cr income and a net loss of ₹2.27 Cr — review seasonality and receivables in the RHP." }
+      { "title": "Negative Operating Cash Flow (Earnings Quality Flag)", "detail": "RHP discloses negative operating cash flows across multiple years despite reported net profits." },
+      { "title": "100% Offer for Sale (₹0 to Company)", "detail": "Entire ₹429.07 Cr goes to selling shareholders; promoter stake drops from 70.81% to 52.81%." },
+      { "title": "Q1 FY27 Dip & Net Loss (-₹2.27 Cr)", "detail": "Sharp seasonal or execution dip to ₹47.30 Cr income vs. ₹489.80 Cr full-year FY26." },
+      { "title": "Valuation Gap vs. Allied Digital (~16.4x)", "detail": "Transline commands ~33.8x+ P/E vs. Allied Digital's ~16.4x while holding negative historical OCF." }
+    ],
+    "swot": {
+      "strengths": ["2x revenue growth (FY24→FY26)", "High FY26 ROE (32.87%) & ROCE (46.99%)", "Biometrics & AI surveillance niche"],
+      "weaknesses": ["Negative operating cash flow history", "100% OFS — zero fresh growth capital", "Q1 FY27 loss of ₹2.27 Cr"],
+      "opportunities": ["Digital identity & smart-surveillance tenders", "Enterprise AI authentication adoption"],
+      "threats": ["Extended government collection cycles", "Project/tender execution delays", "Higher P/E multiple vs. listed IT peers"]
+    },
+    "monitor": [
+      "Recovery in Q2–Q4 FY27 revenue after weak Q1 FY27 (₹47.30 Cr)",
+      "Turning operating cash flow positive vs. reported PAT",
+      "Receivable days & government contract billing collections",
+      "Post-listing promoter holding stability below 53%"
     ]
   },
   "CONCEPTIA": {
-    "sector": "Engineering & Digital Design Services (SME)",
-    "incorporated": "N/A (see RHP)",
+    "sector": "Engineering Tech, Naval Architecture & Software (SME)",
+    "incorporated": "Check RHP",
     "hq": "India",
     "issueSizeCr": 21.07,
     "freshCr": 21.07,
@@ -131,29 +306,88 @@
     "priceMax": 81,
     "lotSize": 1600,
     "faceValue": 10,
+    "marketCapCr": null,
+    "postIssuePE": 17.88,
+    "epsLatest": null,
+    "epsNote": "Post-issue P/E reported ~12.94x–17.88x based on FY26 earnings.",
     "allotmentDate": "31 Dec 2026",
     "refundDate": "1 Jan 2027",
     "listingDate": "4 Jan 2027",
     "registrarUrl": "https://ipo.bigshareonline.com/IPO_Status.html",
     "sebiFilingsUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
-    "businessSummary": "Conceptia Technologies Limited is an NSE Emerge (SME) listing offering specialized engineering/technology services, backed by an unexecuted order book of ₹43–46 Cr as disclosed around the issue.",
+    "businessSummary": "Conceptia Technologies Limited (NSE Emerge SME) provides specialized engineering technology, naval architecture, and software design solutions, supported by an unexecuted order book of ₹43–46 Cr.",
+    "businessModel": {
+      "revenueSources": ["Naval Architecture & Marine Engineering Services", "Specialized Engineering & Software Solutions"],
+      "geography": "Domestic & international engineering clients",
+      "concentration": "Small-scale SME revenue base (₹92.34 Cr FY26); verify client concentration in RHP",
+      "supplierDependency": "Skilled engineering talent retention"
+    },
     "clients": {
       "note": "Check official SME RHP document for named accounts and customer concentration.",
-      "named": ["Industrial & Engineering Clients (Check RHP)"]
+      "named": ["Marine, Naval & Industrial Engineering Clients (Check RHP)"]
+    },
+    "balanceSheet": {
+      "debtToEquity": "0.20x (FY26)",
+      "borrowingsCr": "Low leverage (₹6.50 Cr earmarked for repayment)",
+      "netWorthCr": "₹21.27 Cr (FY26) · ₹15.45 Cr (FY25)",
+      "workingCapitalNote": "₹9.90 Cr (47% of fresh issue) goes toward funding working capital.",
+      "insight": "Very conservative balance sheet (0.20x D/E) moving toward near-zero debt after ₹6.50 Cr repayment."
+    },
+    "ratios": {
+      "roeFY26": "32.90%",
+      "roeLatest": "32.90% (FY26)",
+      "roceFY26": "35.85%",
+      "roceLatest": "35.85% (FY26)",
+      "ronw": "28.40% (FY26)"
+    },
+    "promoter": {
+      "names": "Anildas Narayanapillai Thulasidas, Geetha Das & Jithesh Keedathu Ayyappan Pillai",
+      "preHolding": "54.50%",
+      "postHolding": "39.79%",
+      "pledgeNote": "Verify exact pledge & related-party schedule inside full official RHP.",
+      "governanceNote": "Note: Post-issue promoter stake falls below 40% (39.79%) purely due to fresh equity dilution."
+    },
+    "objects": [
+      { "label": "Working Capital Requirements", "amountCr": 9.90, "note": "47% of fresh issue" },
+      { "label": "Repayment / Pre-payment of Borrowings", "amountCr": 6.50, "note": "31% of fresh issue — near debt-free post IPO" },
+      { "label": "General Corporate Purposes", "amountCr": 4.67, "note": "Balance of ₹21.07 Cr fresh issue (approx.)" }
+    ],
+    "peers": [
+      { "name": "Conceptia Tech (Upper Band)*", "isSelf": true, "pe": "12.9x–17.9x", "note": "FY26 ROE 32.90% · ROCE 35.85%" },
+      { "name": "ASM Technologies Ltd", "isSelf": false, "pe": "100x+", "note": "Listed engineering tech peer" }
+    ],
+    "earningsQuality": {
+      "cashFlowFlag": "Verify FY24–FY26 operating cash flow conversion in full SME RHP.",
+      "marginTrend": "Volatile margins: 4.56% (FY24) → 2.84% (FY25) → 6.53% (FY26).",
+      "exceptionalNote": "PAT jumped >3x YoY in FY26 (₹1.80 Cr → ₹6.03 Cr) — assess repeatability of FY26 margin expansion."
     },
     "financials": [
       { "period": "FY24", "revenue": 68.80, "ebitda": 5.95, "pat": 3.14, "margin": "4.56%", "eps": "—" },
       { "period": "FY25", "revenue": 63.44, "ebitda": 4.24, "pat": 1.80, "margin": "2.84%", "eps": "—" },
       { "period": "FY26", "revenue": 92.34, "ebitda": 10.18, "pat": 6.03, "margin": "6.53%", "eps": "—" }
     ],
-    "financialNote": "Restated figures (₹ Cr) per public IPO filings.",
+    "financialNote": "Restated figures (₹ Cr) per public SME IPO filings.",
     "strengths": [
-      { "title": "100% Fresh Issue (Zero OFS)", "detail": "All ₹21.07 Cr proceeds enter the company with no promoter share sale." },
-      { "title": "Sharp FY26 Rebound & Order Book", "detail": "PAT rebounded from ₹1.80 Cr (FY25) to ₹6.03 Cr (FY26), alongside a ₹43–46 Cr unexecuted order book." }
+      { "title": "100% Fresh Issue (Zero OFS)", "detail": "All ₹21.07 Cr proceeds fund working capital & debt repayment." },
+      { "title": "Low Debt (0.20x D/E) & High Returns", "detail": "FY26 ROE 32.90%, ROCE 35.85%, and RoNW 28.40%." },
+      { "title": "Order Book Visibility (₹43–46 Cr)", "detail": "Unexecuted orders cover roughly half of FY26 annual revenue." }
     ],
     "risks": [
-      { "title": "High SME Minimum Ticket (₹2,59,200)", "detail": "Market lot is 1,600 shares with a 2-lot minimum for retail investors (3,200 shares); post-listing SME liquidity can be thin." },
-      { "title": "FY25 Earnings Volatility", "detail": "Revenue dipped from ₹68.80 Cr (FY24) to ₹63.44 Cr (FY25) before surging in FY26." }
+      { "title": "SME Liquidity & High Ticket (₹2,59,200 Min.)", "detail": "2-lot minimum (3,200 shares); NSE Emerge stocks often carry thin post-listing volumes." },
+      { "title": "Lower Post-Issue Promoter Stake (39.79%)", "detail": "Promoter holding dilutes from 54.50% to 39.79%." },
+      { "title": "Earnings Volatility (FY25 Dip → FY26 Jump)", "detail": "PAT dropped 43% in FY25 before rebounding >3x in FY26." }
+    ],
+    "swot": {
+      "strengths": ["100% fresh issue", "Low 0.20x D/E, 35.85% ROCE", "₹43–46 Cr order book", "12.9x–17.9x P/E vs. high-multiple peer"],
+      "weaknesses": ["Small ₹92 Cr revenue base", "Post-issue promoter stake under 40%", "FY25 revenue & margin dip"],
+      "opportunities": ["Near debt-free balance sheet post repayment", "Growing naval/defense & engineering outsourcing"],
+      "threats": ["SME market illiquidity", "FY26 margin normalization risk", "Talent retention costs"]
+    },
+    "monitor": [
+      "Conversion rate of ₹43–46 Cr order book into FY27 revenue",
+      "Stability of PAT margin around ~6%+ vs. FY25's 2.84%",
+      "Post-listing trading volume & bid-ask spreads on NSE Emerge",
+      "Promoter shareholding trend post lock-in"
     ]
   }
 }
