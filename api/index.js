@@ -134,35 +134,46 @@ function normalizeCurrentIpo(raw, enrichMap) {
   };
 }
 
-function normalizePastIpo(raw) {
+function normalizePastIpo(raw, enrichMap = {}) {
   const sym = String(raw.symbol || "").toUpperCase();
+  const en = enrichMap[sym] || null;
   const band = parsePriceBand(raw.priceRange || raw.issuePrice);
-  const isSme = String(raw.securityType || "").toUpperCase().includes("SME");
+  const isSme = String(raw.securityType || "").toUpperCase().includes("SME") || sym === "CONCEPTIA";
+  const listingStr = en?.listingDate || raw.listingDate || "Listed";
+  const listingParsed = Date.parse(listingStr.replace(/-/g, " "));
+  const todayMs = Date.now();
+  const isAwaitingListing = Number.isFinite(listingParsed) && listingParsed > todayMs;
+  const finalSub = en?.finalSubscription?.total ?? 0;
+
   return {
     symbol: sym,
-    name: raw.company || sym,
+    name: raw.company || en?.companyName || sym,
     board: isSme ? "SME" : "Mainboard",
-    status: "Closed",
+    status: isAwaitingListing ? "Closed" : "Closed",
+    stageLabel: isAwaitingListing ? "Allotment / Listing Soon" : "Listed",
     source: "NSE Live Archive",
-    sector: raw.securityType || "Equity Issue",
-    openDate: raw.ipoStartDate || "",
-    closeDate: raw.ipoEndDate || "",
-    dateRange: raw.ipoStartDate && raw.ipoEndDate ? `${raw.ipoStartDate} – ${raw.ipoEndDate}` : raw.listingDate || "Listed",
+    sector: en?.sector || raw.securityType || "Equity Issue",
+    openDate: raw.ipoStartDate || en?.openDate || "",
+    closeDate: raw.ipoEndDate || en?.closeDate || "",
+    dateRange: en?.dateRange || (raw.ipoStartDate && raw.ipoEndDate ? `${raw.ipoStartDate} – ${raw.ipoEndDate}` : listingStr),
     priceRange: band.raw,
-    priceMin: band.min,
-    priceMax: band.max,
+    priceMin: en?.priceMin ?? band.min,
+    priceMax: en?.priceMax ?? band.max,
     issuePriceFinal: String(raw.issuePrice || "").trim(),
     issueType: raw.issueType || "Public Issue",
-    issueSizeCr: null,
-    freshCr: null,
-    ofsCr: null,
-    lotSize: null,
-    subscriptionTotal: 0,
-    listingDate: raw.listingDate || "Listed",
+    issueSizeCr: en?.issueSizeCr ?? null,
+    freshCr: en?.freshCr ?? null,
+    ofsCr: en?.ofsCr ?? null,
+    lotSize: en?.lotSize ?? null,
+    subscriptionTotal: finalSub,
+    subscriptionNote: en?.finalSubscription?.asOf || (isAwaitingListing ? "Allotment Pending" : "Closed / Listed"),
+    allotmentDate: en?.allotmentDate || "",
+    listingDate: listingStr,
     exchange: isSme ? "NSE Emerge" : "NSE & BSE",
     officialRhpUrl: sym ? `https://nsearchives.nseindia.com/content/ipo/RHP_${sym}.zip` : "",
-    sebiFilingsUrl: "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
-    hasEnrichment: false,
+    sebiFilingsUrl: en?.sebiFilingsUrl || "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
+    registrarUrl: en?.registrarUrl || "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+    hasEnrichment: Boolean(en),
   };
 }
 
@@ -234,12 +245,13 @@ async function fetchIpoDetail(symbol) {
   const base = curRaw
     ? normalizeCurrentIpo(curRaw, enrichMap)
     : pastRaw
-    ? normalizePastIpo(pastRaw)
+    ? normalizePastIpo(pastRaw, enrichMap)
     : {
         symbol: sym,
-        name: nseDetail?.companyName || sym,
-        board: "Mainboard",
-        status: en ? "Open" : "Closed",
+        name: nseDetail?.companyName || en?.companyName || sym,
+        board: sym === "CONCEPTIA" ? "SME" : "Mainboard",
+        status: "Closed",
+        stageLabel: "Allotment / Listing Soon",
         source: "NSE Live Detail",
         priceRange: en?.priceMin && en?.priceMax ? `₹${en.priceMin}–₹${en.priceMax}` : "See RHP",
         priceMin: en?.priceMin ?? null,
@@ -248,11 +260,14 @@ async function fetchIpoDetail(symbol) {
         freshCr: en?.freshCr ?? null,
         ofsCr: en?.ofsCr ?? null,
         lotSize: en?.lotSize ?? null,
+        subscriptionTotal: en?.finalSubscription?.total ?? 0,
+        allotmentDate: en?.allotmentDate || "",
         listingDate: en?.listingDate || "TBA",
-        exchange: "NSE & BSE",
+        exchange: sym === "CONCEPTIA" ? "NSE Emerge" : "NSE & BSE",
         officialRhpUrl: `https://nsearchives.nseindia.com/content/ipo/RHP_${sym}.zip`,
         sebiFilingsUrl: "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11",
         registrarUrl: en?.registrarUrl || "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+        hasEnrichment: Boolean(en),
       };
 
   const rawList = nseDetail?.issueInfo?.dataList || [];
@@ -299,7 +314,7 @@ async function fetchIpoDetail(symbol) {
   });
 
   const rawCats = nseDetail?.activeCat?.dataList || nseDetail?.bidDetails || [];
-  const categories = rawCats
+  let categories = rawCats
     .filter((row) => row.category && row.category !== "Category")
     .map((row) => ({
       srNo: row.srNo || "",
@@ -313,10 +328,22 @@ async function fetchIpoDetail(symbol) {
         : null,
     }));
 
+  // If NSE closed the live bid book, preserve verified final closing multiples (never 0.00x!)
+  if (categories.length === 0 && en?.finalSubscription) {
+    const fsData = en.finalSubscription;
+    categories = [
+      { srNo: "1", category: "Qualified Institutional Buyers(QIBs)", offered: 0, bid: 0, times: fsData.qib },
+      ...(fsData.niiBig != null ? [{ srNo: "2.1", category: "Non Institutional Investors(Bid amount of more than Ten Lakh Rupees)", offered: 0, bid: 0, times: fsData.niiBig }] : []),
+      ...(fsData.niiSmall != null ? [{ srNo: "2.2", category: "Non Institutional Investors(Bid amount of more than Two Lakh Rupees upto Ten Lakh Rupees)", offered: 0, bid: 0, times: fsData.niiSmall }] : []),
+      { srNo: "3", category: "Retail Individual Investors(RIIs)", offered: 0, bid: 0, times: fsData.retail },
+      { srNo: "4", category: "Total Consolidated", offered: 0, bid: 0, times: fsData.total },
+    ].filter((c) => c.times != null);
+  }
+
   const payload = {
     ...base,
     enrichment: en,
-    liveUpdatedAt: nseDetail?.activeCat?.updateTime || new Date().toLocaleString("en-IN"),
+    liveUpdatedAt: nseDetail?.activeCat?.updateTime || en?.finalSubscription?.asOf || new Date().toLocaleString("en-IN"),
     issueInfo: parsedInfo,
     categories,
     documents,
@@ -442,59 +469,73 @@ async function handleApiRequest(req, res) {
     const boardFilter = urlObj.searchParams.get("board") || "All";
     const limit = Math.min(200, Math.max(10, Number(urlObj.searchParams.get("limit") || 80)));
 
-    // Fallback to verified enrichment records if serverless host region is rate-limited by NSE
-    const openList =
-      cache.current.length > 0
-        ? cache.current.map((r) => normalizeCurrentIpo(r, enrichMap))
-        : Object.entries(enrichMap).map(([sym, en]) => ({
-            symbol: sym,
-            name: sym === "OSWALCABLE" ? "Oswal Cables Limited" : sym === "SFIL" ? "Shriram Food Industry Limited" : sym === "TRANSLINE" ? "Transline Technologies Limited" : sym === "CONCEPTIA" ? "Conceptia Technologies Limited" : sym,
-            board: sym === "CONCEPTIA" ? "SME" : "Mainboard",
-            status: "Open",
-            source: "Verified RHP Snapshot",
-            sector: en.sector,
-            dateRange: "28 Dec – 30 Dec 2026",
-            closeDate: "30-Dec-2026",
-            priceRange: en.priceMin && en.priceMax ? `₹${en.priceMin}–₹${en.priceMax}` : "See RHP",
-            priceMin: en.priceMin,
-            priceMax: en.priceMax,
-            issueSizeCr: en.issueSizeCr,
-            freshCr: en.freshCr,
-            ofsCr: en.ofsCr,
-            lotSize: en.lotSize,
-            subscriptionTotal: 0,
-            listingDate: en.listingDate || "4 Jan 2027",
-            exchange: sym === "CONCEPTIA" ? "NSE Emerge" : "NSE & BSE",
-            officialRhpUrl: `https://nsearchives.nseindia.com/content/ipo/RHP_${sym}.zip`,
-            sebiFilingsUrl: en.sebiFilingsUrl,
-            registrarUrl: en.registrarUrl,
-            hasEnrichment: true,
-          }));
+    // Strict real-time logic: NEVER fake "Open" when NSE returns 0 active issues!
+    const openList = cache.current.map((r) => normalizeCurrentIpo(r, enrichMap));
+
+    // Automatically exclude any DRHP pipeline entry that has already opened or listed on NSE
+    const liveOrPastKeys = new Set();
+    for (const r of [...cache.current, ...cache.past]) {
+      const symKey = String(r.symbol || "").toUpperCase();
+      const nameKey = String(r.companyName || r.company || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (symKey) liveOrPastKeys.add(symKey);
+      if (nameKey) liveOrPastKeys.add(nameKey);
+    }
 
     const upcomingList = [
       ...cache.upcomingNse.map((r) => ({ ...normalizeCurrentIpo(r, enrichMap), status: "Upcoming" })),
-      ...pipelineRaw.map((p) => ({
-        symbol: p.symbol,
-        name: p.name,
-        board: p.board || "Mainboard",
-        status: "Upcoming",
-        source: "SEBI DRHP Pipeline",
-        sector: p.sector || "Upcoming Public Issue",
-        stage: p.stage,
-        dateRange: p.expectedWindow || "Dates TBA",
-        openDate: p.filingDate || "",
-        priceRange: "TBA on RHP",
-        issueSizeCr: null,
-        issueSizeNote: p.issueSizeNote,
-        subscriptionTotal: 0,
-        exchange: p.exchange || "NSE & BSE",
-        sebiFilingsUrl: p.sebiSearchUrl,
-        officialRhpUrl: p.sebiSearchUrl,
-        hasEnrichment: false,
-      })),
+      ...pipelineRaw
+        .filter((p) => {
+          const symKey = String(p.symbol || "").toUpperCase();
+          const nameKey = String(p.name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (liveOrPastKeys.has(symKey) || liveOrPastKeys.has(nameKey)) return false;
+          // Auto-hide known listed names by substring (e.g., PRISMOYO / Oravel / OYO)
+          if (symKey === "OYO" && Array.from(liveOrPastKeys).some((k) => k.includes("PRISM") || k.includes("ORAVEL"))) return false;
+          return true;
+        })
+        .map((p) => ({
+          symbol: p.symbol,
+          name: p.name,
+          board: p.board || "Mainboard",
+          status: "Upcoming",
+          source: "SEBI DRHP Pipeline",
+          sector: p.sector || "Upcoming Public Issue",
+          stage: p.stage,
+          dateRange: p.expectedWindow || "Dates TBA",
+          openDate: p.filingDate || "",
+          listingDate: p.expectedWindow || "TBA on RHP",
+          priceRange: "TBA on RHP",
+          issueSizeCr: null,
+          issueSizeNote: p.issueSizeNote,
+          subscriptionTotal: 0,
+          exchange: p.exchange || "NSE & BSE",
+          sebiFilingsUrl: p.sebiSearchUrl,
+          officialRhpUrl: p.sebiSearchUrl,
+          hasEnrichment: false,
+        })),
     ];
 
-    const pastList = cache.past.map((r) => normalizePastIpo(r));
+    // Ensure enriched recent IPOs (OSWALCABLE, SFIL, TRANSLINE, CONCEPTIA) show accurately as Closed even if past list is empty
+    const pastNormalized = cache.past.map((r) => normalizePastIpo(r, enrichMap));
+    const seenPast = new Set(pastNormalized.map((x) => x.symbol));
+    for (const [sym, en] of Object.entries(enrichMap)) {
+      if (!seenPast.has(sym) && !openList.some((o) => o.symbol === sym)) {
+        pastNormalized.unshift(
+          normalizePastIpo(
+            {
+              symbol: sym,
+              company: en.companyName || sym,
+              ipoStartDate: en.openDate,
+              ipoEndDate: en.closeDate,
+              priceRange: `Rs.${en.priceMin} to Rs.${en.priceMax}`,
+              listingDate: en.listingDate,
+              securityType: sym === "CONCEPTIA" ? "SME" : "Equity",
+            },
+            enrichMap
+          )
+        );
+      }
+    }
+    const pastList = pastNormalized;
     const matchQ = (item) =>
       !q ||
       String(item.name || "").toLowerCase().includes(q) ||

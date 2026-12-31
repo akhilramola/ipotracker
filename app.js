@@ -251,7 +251,11 @@ function buildFinancialChart(rows) {
    ===================================================================== */
 function renderDiscover() {
   const c = COPY[state.lang];
-  const openSnapshot = state.catalog.filter((x) => x.status === "Open").slice(0, 4);
+  const openItems = state.catalog.filter((x) => x.status === "Open");
+  const awaitingItems = state.catalog.filter((x) => x.status === "Closed" && x.hasEnrichment);
+  const snapshotItems = openItems.length > 0 ? openItems.slice(0, 4) : awaitingItems.slice(0, 4);
+  const snapshotTitle = openItems.length > 0 ? "Live Open IPO Snapshot" : "Closed · Awaiting Listing";
+  const snapshotBadge = openItems.length > 0 ? "NSE Live" : "Final Sub.";
 
   const rowsHtml = state.catalog
     .map((ipo) => {
@@ -259,17 +263,24 @@ function renderDiscover() {
         ipo.freshCr != null && ipo.issueSizeCr > 0 ? Math.round((ipo.freshCr / ipo.issueSizeCr) * 100) : null;
       const ofsPct = freshPct != null ? 100 - freshPct : null;
       const subCell =
-        ipo.status === "Open" && ipo.subscriptionTotal > 0
-          ? `<span class="mono" style="font-weight:700;color:${ipo.subscriptionTotal >= 10 ? "var(--emerald)" : "var(--brand-bright)"}">${ipo.subscriptionTotal.toFixed(2)}x</span><div class="muted" style="font-size:var(--fs-xs)">NSE+BSE</div>`
+        ipo.subscriptionTotal > 0
+          ? `<span class="mono" style="font-weight:700;color:${ipo.subscriptionTotal >= 10 ? "var(--emerald)" : "var(--brand-bright)"}">${ipo.subscriptionTotal.toFixed(2)}x</span><div class="muted" style="font-size:var(--fs-xs)">${ipo.status === "Open" ? "Live NSE+BSE" : "Final Close"}</div>`
           : ipo.status === "Upcoming"
-          ? `<span class="badge badge-amber" style="font-size:var(--fs-xs)">${escapeHtml(ipo.stage || "DRHP Filed")}</span>`
-          : `<span class="muted mono" style="font-size:var(--fs-xs)">${escapeHtml(ipo.listingDate || "Listed")}</span>`;
+          ? `<span class="badge badge-amber">${escapeHtml(ipo.stage || "DRHP Filed")}</span>`
+          : `<span class="muted">${escapeHtml(ipo.stageLabel || "Listed")}</span>`;
 
       const structureCell =
         freshPct != null
           ? `<div class="mono" style="font-size:var(--fs-xs);display:flex;justify-content:space-between"><span style="color:var(--emerald)">F ${freshPct}%</span><span style="color:var(--amber)">OFS ${ofsPct}%</span></div>
              <div class="fresh-ofs-mini"><div class="fresh-fill" style="width:${freshPct}%"></div><div class="ofs-fill" style="width:${ofsPct}%"></div></div>`
-          : `<span class="muted" style="font-size:var(--fs-xs)">${escapeHtml(ipo.issueType || ipo.issueSizeNote || "Check RHP")}</span>`;
+          : `<span class="muted">${escapeHtml(ipo.issueType || ipo.issueSizeNote || "Check RHP")}</span>`;
+
+      const statusBadge =
+        ipo.status === "Open"
+          ? `<span class="badge badge-emerald">Open</span>`
+          : ipo.status === "Upcoming"
+          ? `<span class="badge badge-amber">Upcoming</span>`
+          : `<span class="badge badge-rose">${escapeHtml(ipo.stageLabel === "Allotment / Listing Soon" ? "Allotment" : "Closed")}</span>`;
 
       return `
         <tr data-open-sym="${escapeHtml(ipo.symbol)}">
@@ -277,25 +288,25 @@ function renderDiscover() {
             <div class="company-cell">
               <div class="mono-avatar" style="background:${getGrad(ipo.symbol)}">${getInitials(ipo.name)}</div>
               <div>
-                <div class="company-cell-title">${escapeHtml(ipo.name)}</div>
+                <div class="company-cell-title">${escapeHtml(ipo.name)} ${ipo.hasEnrichment ? `<span class="badge badge-indigo">10-Mod</span>` : ""}</div>
                 <div class="company-cell-sub">
-                  <span class="badge ${ipo.board === "SME" ? "badge-cyan" : "badge-indigo"}">${ipo.board}</span>
+                  <span class="badge ${ipo.board === "SME" ? "badge-cyan" : "badge-neutral"}">${ipo.board}</span>
                   <span class="mono">${escapeHtml(ipo.symbol)}</span>
-                  <span>· ${escapeHtml(ipo.sector)}</span>
                 </div>
               </div>
             </div>
           </td>
           <td>
-            <span class="badge ${statusBadgeClass(ipo.status)}">${ipo.status}</span>
+            ${statusBadge}
             <div class="muted mono" style="font-size:var(--fs-xs);margin-top:4px">${escapeHtml(ipo.dateRange)}</div>
           </td>
+          <td class="mono">${escapeHtml(ipo.listingDate || "TBA")}</td>
           <td class="mono">${escapeHtml(ipo.priceRange)}</td>
           <td class="mono" style="font-weight:600">${ipo.issueSizeCr ? fmtCr(ipo.issueSizeCr) : escapeHtml(ipo.issueSizeNote || "—")}</td>
           <td style="min-width:130px">${structureCell}</td>
           <td>${subCell}</td>
           <td>
-            <button class="btn btn-glass btn-sm" data-open-sym="${escapeHtml(ipo.symbol)}">Details →</button>
+            <button class="btn btn-glass btn-sm" data-open-sym="${escapeHtml(ipo.symbol)}">Analyze →</button>
           </td>
         </tr>
       `;
@@ -340,13 +351,13 @@ function renderDiscover() {
       <div class="hero-right">
         <div class="snapshot-panel">
           <div class="snapshot-header">
-            <span>${escapeHtml(c.snapshotTitle)}</span>
-            <span class="badge badge-emerald">${escapeHtml(c.snapshotBadge)}</span>
+            <span>${snapshotTitle}</span>
+            <span class="badge ${openItems.length > 0 ? "badge-emerald" : "badge-amber"}">${snapshotBadge}</span>
           </div>
           <div class="snapshot-stack">
             ${
-              openSnapshot.length
-                ? openSnapshot
+              snapshotItems.length
+                ? snapshotItems
                     .map(
                       (ipo) => `
                   <button class="snap-card" data-open-sym="${escapeHtml(ipo.symbol)}">
@@ -354,19 +365,19 @@ function renderDiscover() {
                     <div>
                       <div class="snap-name">${escapeHtml(ipo.name)}</div>
                       <div class="snap-meta">
-                        <span class="badge ${ipo.board === "SME" ? "badge-cyan" : "badge-indigo"}" style="padding:2px 7px;font-size:var(--fs-xs)">${ipo.board}</span>
+                        <span class="badge ${ipo.board === "SME" ? "badge-cyan" : "badge-indigo"}">${ipo.board}</span>
                         <span class="mono">${escapeHtml(ipo.priceRange)}</span>
-                        <span>· ${escapeHtml(ipo.closeDate)}</span>
+                        <span>· List ${escapeHtml(ipo.listingDate || "TBA")}</span>
                       </div>
                     </div>
                     <div class="snap-metric">
-                      <div class="snap-sub-val">${ipo.subscriptionTotal.toFixed(2)}x</div>
-                      <div class="snap-sub-lbl">Live Sub.</div>
+                      <div class="snap-sub-val">${ipo.subscriptionTotal > 0 ? ipo.subscriptionTotal.toFixed(2) + "x" : "—"}</div>
+                      <div class="snap-sub-lbl">${ipo.status === "Open" ? "Live Sub." : "Final Sub."}</div>
                     </div>
                   </button>`
                     )
                     .join("")
-                : `<div class="muted" style="padding:18px;text-align:center;font-size:var(--fs-sm)">Click "Open" filter below or "Sync Live" to refresh current issues.</div>`
+                : `<div class="muted" style="padding:16px;text-align:center">No IPOs open today. Click <strong>Upcoming</strong> or <strong>Closed</strong> below to explore filings.</div>`
             }
           </div>
         </div>
@@ -385,10 +396,15 @@ function renderDiscover() {
       <div class="controls-bar">
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <div class="pill-group" role="group" aria-label="Status Filter">
-            ${["All", "Open", "Upcoming", "Closed"]
+            ${[
+              ["All", `All`],
+              ["Open", `Open (${state.counts.open})`],
+              ["Upcoming", `Upcoming (${state.counts.upcoming})`],
+              ["Closed", `Closed / Allotment`],
+            ]
               .map(
-                (st) =>
-                  `<button class="filter-pill ${state.statusFilter === st ? "active" : ""}" data-status="${st}">${st}</button>`
+                ([val, lbl]) =>
+                  `<button class="filter-pill ${state.statusFilter === val ? "active" : ""}" data-status="${val}">${lbl}</button>`
               )
               .join("")}
           </div>
@@ -419,15 +435,23 @@ function renderDiscover() {
             <tr>
               <th>Company / Symbol</th>
               <th>Status &amp; Window</th>
+              <th>Listing Date</th>
               <th>Price Band</th>
               <th>Issue Size</th>
-              <th>Structure / Fresh vs OFS</th>
-              <th>Official Sub. / Stage</th>
-              <th>Action</th>
+              <th>Fresh vs OFS</th>
+              <th>Sub. / Stage</th>
+              <th>Report</th>
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || `<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--text-muted)">No matching IPOs found. Try searching by name (e.g. Oswal Cables) or switching status to "All".</td></tr>`}
+            ${
+              rowsHtml ||
+              `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">${
+                state.statusFilter === "Open"
+                  ? "No IPOs are currently open for bidding today on NSE. Switch to <strong>Upcoming</strong> or <strong>Closed / Allotment</strong> to inspect active filings."
+                  : "No matching IPOs found. Try searching by name (e.g. Oswal Cables) or switching status to All."
+              }</td></tr>`
+            }
           </tbody>
         </table>
       </div>
@@ -1099,8 +1123,16 @@ function renderCompare() {
    ===================================================================== */
 function renderReader() {
   const openItems = state.catalog.filter((x) => x.status === "Open");
-  const activeSym = state.readerSelectedSym || openItems[0]?.symbol || "OSWALCABLE";
-  const activeItem = openItems.find((x) => x.symbol === activeSym) || openItems[0];
+  const featuredItems = openItems.length ? openItems : state.catalog.filter((x) => x.hasEnrichment);
+  const fallbackList = featuredItems.length
+    ? featuredItems
+    : [
+        { symbol: "OSWALCABLE", name: "Oswal Cables Limited", board: "Mainboard", priceRange: "₹100–₹106", closeDate: "30 Dec 2026", subscriptionTotal: 5.89 },
+        { symbol: "SFIL", name: "Shriram Food Industry Limited", board: "Mainboard", priceRange: "₹52–₹57", closeDate: "30 Dec 2026", subscriptionTotal: 12.51 },
+        { symbol: "TRANSLINE", name: "Transline Technologies Limited", board: "Mainboard", priceRange: "₹252–₹265", closeDate: "30 Dec 2026", subscriptionTotal: 12.20 },
+        { symbol: "CONCEPTIA", name: "Conceptia Technologies Limited", board: "SME", priceRange: "₹77–₹81", closeDate: "30 Dec 2026", subscriptionTotal: 965.23 },
+      ];
+  const activeSym = state.readerSelectedSym || fallbackList[0].symbol;
   const d = state.readerDetail && state.readerDetail.symbol === activeSym ? state.readerDetail : null;
   const en = d?.enrichment || null;
 
@@ -1116,9 +1148,9 @@ function renderReader() {
     <div class="reader-layout">
       <aside class="reader-sidebar glass-plane">
         <div>
-          <div class="muted" style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Live IPO Filings (Click to Analyze)</div>
+          <div class="muted" style="font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">${openItems.length ? "Live Open IPO Filings" : "Recent IPO Filings (10-Module Analysis)"}</div>
           <div style="display:flex;flex-direction:column;gap:8px">
-            ${openItems
+            ${fallbackList
               .map(
                 (ipo) => `
               <button class="pdf-list-btn ${!state.localPdfUrl && activeSym === ipo.symbol ? "active" : ""}" data-reader-sym="${escapeHtml(ipo.symbol)}" style="${!state.localPdfUrl && activeSym === ipo.symbol ? "background:var(--brand-soft);border-color:var(--brand)" : ""}">
@@ -1353,8 +1385,12 @@ function renderCompliance() {
 function render() {
   applyThemeAndLang();
   document.querySelectorAll(".nav-pill").forEach((pill) => {
-    const target = state.view === "detail" ? "discover" : state.view;
-    pill.classList.toggle("active", pill.dataset.nav === target);
+    if (pill.dataset.quickStatus) {
+      pill.classList.toggle("active", state.view === "discover" && state.statusFilter === pill.dataset.quickStatus);
+    } else {
+      const isAll = pill.dataset.nav === "discover" && (state.view === "detail" || (state.view === "discover" && state.statusFilter === "All"));
+      pill.classList.toggle("active", isAll || (pill.dataset.nav !== "discover" && pill.dataset.nav === state.view));
+    }
   });
 
   if (state.view === "discover") renderDiscover();
@@ -1368,6 +1404,10 @@ function render() {
 
 async function navigate(view, symbol) {
   state.view = view;
+  if (view === "discover") {
+    state.statusFilter = "All";
+    await loadCatalog();
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
   const url = new URL(window.location.href);
   url.search = "";
@@ -1427,7 +1467,17 @@ function attachSpatialTilt() {
   });
 }
 
-/* Header & Global Events */
+/* Header Tab Bar + Global Events */
+document.querySelectorAll("[data-quick-status]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    state.statusFilter = btn.dataset.quickStatus;
+    state.view = "discover";
+    await loadCatalog();
+    render();
+    document.getElementById("ipoDirectory")?.scrollIntoView({ behavior: "smooth" });
+  });
+});
+
 document.querySelectorAll(".topbar [data-nav], .footer-shell [data-nav]").forEach((el) => {
   el.addEventListener("click", () => navigate(el.dataset.nav));
 });

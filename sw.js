@@ -1,4 +1,4 @@
-const CACHE_NAME = "arthalens-shell-v6";
+const CACHE_NAME = "arthalens-shell-v7";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

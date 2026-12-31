@@ -1,5 +1,10 @@
 {
   "OSWALCABLE": {
+    "companyName": "Oswal Cables Limited",
+    "openDate": "2026-12-28",
+    "closeDate": "2026-12-30",
+    "dateRange": "28 Dec – 30 Dec 2026",
+    "finalSubscription": { "total": 5.89, "qib": 1.44, "niiBig": 14.30, "niiSmall": 13.20, "retail": 4.71, "asOf": "Final Close · 30 Dec 2026" },
     "sector": "Power Cables, Conductors & T&D Infrastructure",
     "incorporated": "1971",
     "ageYears": 55,
@@ -103,6 +108,11 @@
     ]
   },
   "SFIL": {
+    "companyName": "Shriram Food Industry Limited",
+    "openDate": "2026-12-28",
+    "closeDate": "2026-12-30",
+    "dateRange": "28 Dec – 30 Dec 2026",
+    "finalSubscription": { "total": 12.51, "qib": 23.03, "niiBig": null, "niiSmall": null, "retail": 6.79, "asOf": "Final Close · 30 Dec 2026" },
     "sector": "Agri-Commodity Processing & Rice Exports",
     "incorporated": "Check RHP",
     "hq": "India (Greta Group)",
@@ -200,6 +210,11 @@
     ]
   },
   "TRANSLINE": {
+    "companyName": "Transline Technologies Limited",
+    "openDate": "2026-12-28",
+    "closeDate": "2026-12-30",
+    "dateRange": "28 Dec – 30 Dec 2026",
+    "finalSubscription": { "total": 12.20, "qib": 1.64, "niiBig": null, "niiSmall": null, "retail": 6.96, "asOf": "Final Close · 30 Dec 2026" },
     "sector": "Video Surveillance, Biometrics & AI Software",
     "incorporated": "Check RHP",
     "hq": "India",
@@ -296,6 +311,11 @@
     ]
   },
   "CONCEPTIA": {
+    "companyName": "Conceptia Technologies Limited",
+    "openDate": "2026-12-28",
+    "closeDate": "2026-12-30",
+    "dateRange": "28 Dec – 30 Dec 2026",
+    "finalSubscription": { "total": 965.23, "qib": 64.48, "niiBig": null, "niiSmall": null, "retail": 634.27, "asOf": "Final Close · 30 Dec 2026" },
     "sector": "Engineering Tech, Naval Architecture & Software (SME)",
     "incorporated": "Check RHP",
     "hq": "India",

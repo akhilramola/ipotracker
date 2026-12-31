@@ -102,18 +102,5 @@
     "expectedWindow": "2027 (Indicative)",
     "exchange": "NSE & BSE",
     "sebiSearchUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=10"
-  },
-  {
-    "symbol": "OYO",
-    "name": "OYO (Prism / Oravel Stays)",
-    "board": "Mainboard",
-    "status": "Upcoming",
-    "stage": "SEBI Pipeline Watchlist",
-    "sector": "Hospitality & Travel Tech",
-    "issueSizeNote": "Dates & band TBA on RHP",
-    "filingDate": "2026",
-    "expectedWindow": "2027 (Indicative)",
-    "exchange": "NSE & BSE",
-    "sebiSearchUrl": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=10"
   }
 ]

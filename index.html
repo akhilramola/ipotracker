@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <!-- Ambient Spatial Lighting Field -->
@@ -57,10 +57,12 @@
       </button>
 
       <div class="nav-pills" role="tablist">
-        <button class="nav-pill active" data-nav="discover" role="tab">Discover</button>
+        <button class="nav-pill active" data-nav="discover" role="tab">All</button>
+        <button class="nav-pill" data-quick-status="Open" role="tab">Open</button>
+        <button class="nav-pill" data-quick-status="Upcoming" role="tab">Upcoming</button>
+        <button class="nav-pill" data-quick-status="Closed" role="tab">Closed</button>
         <button class="nav-pill" data-nav="compare" role="tab">Compare</button>
-        <button class="nav-pill" data-nav="reader" role="tab">RHP Reader</button>
-        <button class="nav-pill" data-nav="compliance" role="tab">Compliance</button>
+        <button class="nav-pill" data-nav="reader" role="tab">RHP</button>
       </div>
 
       <div class="topbar-actions">
@@ -142,6 +144,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
